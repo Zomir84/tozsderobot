@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T20:09:21",
+  "updated_at": "2026-11-29T20:09:54",
   "symbol": "SOL_USDT",
   "live": true,
   "price": 72.59,
@@ -17,10 +17,10 @@
   "reinvest_share": 0.5,
   "ma10": 72.23,
   "ma30": 71.74,
-  "rsi": 59.2,
+  "rsi": 59.0,
   "adx": 30.8,
   "atr_cb_pct": 0.6,
-  "vol_ratio": 0.79,
+  "vol_ratio": 0.82,
   "htf_trend_ok": true,
   "chart_daily": [
     70.44,
@@ -118,7 +118,7 @@
     72.57,
     72.44,
     72.58,
-    72.59,
+    72.58,
     72.59
   ],
   "chart_daily_times": [
@@ -262,7 +262,7 @@
     70.74,
     70.5,
     72.08,
-    72.59,
+    72.58,
     72.59
   ],
   "chart_weekly_times": [
