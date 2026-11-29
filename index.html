@@ -571,6 +571,7 @@
       const currentTotal = ns && ns.totalUsd > 0 ? ns.totalUsd : 0;
       const rows = sanitizeHistory(history);
       const startCapital = status && Number(status.start_capital_usd) > 0 ? Number(status.start_capital_usd) : START_CAPITAL_USD;
+      const reinvestShare = ns ? ns.reinvestShare : DEFAULT_REINVEST_SHARE;
 
       // $55.00-ról indul, lemegy a bot induló egyenlegére ($51.85), onnan csak a lezárt SELL PnL-t követi
       const curve = [
@@ -579,12 +580,14 @@
       ];
       let runningUsd = BOT_START_EQUITY_USD;
       let realizedTotal = 0;
+      let positiveRealizedSum = 0;
 
       for (const row of rows) {
         const side = String((row && row.side) || "").toUpperCase();
         if (side === "SELL") {
           const pnl = getItemPnlUsd(row);
           realizedTotal += pnl;
+          if (pnl > 0) positiveRealizedSum += pnl;
           runningUsd = Math.max(0, runningUsd + pnl);
           curve.push(Number(runningUsd.toFixed(2)));
         }
@@ -593,18 +596,19 @@
       const finalTotal = curve[curve.length - 1];
       const netDiff = finalTotal - startCapital;
       const netPct = startCapital > 0 ? (netDiff / startCapital) * 100 : 0;
-      const peakTotal = Math.max(...curve);
-      const troughTotal = Math.min(...curve);
       const nextBet = (currentTotal > 0 ? currentTotal : finalTotal) * FULL_CAPITAL_RATIO;
+      const pocketProfit = status && status.pocket_usdt != null
+        ? Number(status.pocket_usdt)
+        : positiveRealizedSum * (1 - reinvestShare);
 
       return {
         startCapital,
         finalTotal,
         netDiff,
         netPct,
-        peakTotal,
-        troughTotal,
         realizedTotal,
+        reinvestShare,
+        pocketProfit,
         nextBet,
         curve,
       };
@@ -625,6 +629,7 @@
       }
       if (boxEl) {
         const pnlColor = info.realizedTotal >= 0 ? "#22c55e" : "#ef4444";
+        const pctPocket = Math.round((1 - info.reinvestShare) * 100);
         boxEl.innerHTML = `
           <div class="lvl-chip">
             <span class="muted">Realizált PnL (bot)</span>
@@ -641,8 +646,9 @@
             <b>$${info.startCapital.toFixed(2)} / $${info.finalTotal.toFixed(2)}</b>
           </div>
           <div class="lvl-chip">
-            <span class="muted">Csúcs / Mélypont</span>
-            <b>$${info.peakTotal.toFixed(2)} / $${info.troughTotal.toFixed(2)}</b>
+            <span class="muted">Zseb (${pctPocket}%)</span>
+            <b style="color:#22c55e;">+$${info.pocketProfit.toFixed(2)}</b>
+            <span class="muted" style="font-size:0.72rem;">Félretett profit</span>
           </div>
         `;
       }
