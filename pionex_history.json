@@ -18,5 +18,15 @@
     "pnl_usdt": 0.2044,
     "reason": "ATR Trailing ($70.56, csúcs: $70.99)",
     "live": true
+  },
+  {
+    "time": "2026-11-29T06:52:40",
+    "side": "BUY",
+    "price": 70.89,
+    "size": 0.7235,
+    "usdt": 51.29,
+    "pnl_usdt": 0.0,
+    "reason": "4H+15M OK | ADX=30.8 RSI=68.0 VOL=1.61x",
+    "live": true
   }
 ]
