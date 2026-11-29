@@ -1,26 +1,26 @@
 {
-  "updated_at": "2026-11-29T20:12:06",
+  "updated_at": "2026-11-29T20:12:31",
   "symbol": "SOL_USDT",
   "live": true,
-  "price": 72.64,
+  "price": 72.59,
   "free_usdt": 0.529,
   "free_sol": 0.7172,
-  "equity_usdt": 52.63,
+  "equity_usdt": 52.59,
   "entry_price": 72.66,
   "highest_price": 72.66,
   "peak_price": 72.66,
   "trailing_active": false,
   "trailing_stop_price": 0.0,
-  "pnl_pct": -0.03,
+  "pnl_pct": -0.1,
   "realized_pnl_usdt": 0.946,
   "pocket_usdt": 0.473,
   "reinvest_share": 0.5,
   "ma10": 72.23,
   "ma30": 71.74,
-  "rsi": 60.1,
+  "rsi": 59.2,
   "adx": 31.2,
   "atr_cb_pct": 0.6,
-  "vol_ratio": 0.91,
+  "vol_ratio": 0.93,
   "htf_trend_ok": true,
   "chart_daily": [
     70.44,
@@ -118,8 +118,8 @@
     72.57,
     72.44,
     72.58,
-    72.64,
-    72.64
+    72.59,
+    72.59
   ],
   "chart_daily_times": [
     "11.28 20:15",
@@ -262,8 +262,8 @@
     70.74,
     70.5,
     72.08,
-    72.64,
-    72.64
+    72.59,
+    72.59
   ],
   "chart_weekly_times": [
     "11.22 21:00",
