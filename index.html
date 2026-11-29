@@ -282,7 +282,7 @@
       <div class="card">
         <div class="chart-head">
           <div>
-            <div class="muted">Tőkegörbe ($55.00 alap • 50% visszaforgatva)</div>
+            <div class="muted">Tőkegörbe ($55.00 alap • Realizált PnL)</div>
             <div id="capital-pnl-headline" class="med-val">+$0.00 (0.00%)</div>
           </div>
           <div id="capital-minmax" class="muted">Kezdőtőke: $55.00</div>
@@ -332,7 +332,8 @@
 
   <script>
     const START_CAPITAL_USD = 55.0;
-    const BASE_BET_USD = 15.0;
+    const BOT_START_EQUITY_USD = 51.85;
+    const FULL_CAPITAL_RATIO = 0.99;
     const DEFAULT_REINVEST_SHARE = 0.5;
     const MAX_PLAUSIBLE_TRADE_USD = 500.0;
     const LIVE_SERIES_KEY = "pionex_sol_live_series_v1";
@@ -570,43 +571,31 @@
       const currentTotal = ns && ns.totalUsd > 0 ? ns.totalUsd : 0;
       const rows = sanitizeHistory(history);
       const startCapital = status && Number(status.start_capital_usd) > 0 ? Number(status.start_capital_usd) : START_CAPITAL_USD;
-      const reinvestShare = ns ? ns.reinvestShare : DEFAULT_REINVEST_SHARE;
 
-      const curve = [Number(startCapital.toFixed(2))];
-      let runningUsd = startCapital;
-      let positiveRealizedSum = 0;
+      // $55.00-ról indul, lemegy a bot induló egyenlegére ($51.85), onnan csak a lezárt SELL PnL-t követi
+      const curve = [
+        Number(startCapital.toFixed(2)),
+        Number(BOT_START_EQUITY_USD.toFixed(2)),
+      ];
+      let runningUsd = BOT_START_EQUITY_USD;
+      let realizedTotal = 0;
 
       for (const row of rows) {
         const side = String((row && row.side) || "").toUpperCase();
         if (side === "SELL") {
           const pnl = getItemPnlUsd(row);
-          if (pnl > 0) positiveRealizedSum += pnl;
+          realizedTotal += pnl;
           runningUsd = Math.max(0, runningUsd + pnl);
           curve.push(Number(runningUsd.toFixed(2)));
-        } else if (row && row.total_usd != null && Number(row.total_usd) > 0 && Number(row.total_usd) <= MAX_PLAUSIBLE_TRADE_USD) {
-          runningUsd = Number(row.total_usd);
-          curve.push(Number(runningUsd.toFixed(2)));
         }
       }
 
-      if (currentTotal > 0) {
-        const roundedCur = Number(currentTotal.toFixed(2));
-        if (curve[curve.length - 1] !== roundedCur) {
-          curve.push(roundedCur);
-        }
-      }
-
-      const finalTotal = currentTotal > 0 ? currentTotal : curve[curve.length - 1] || startCapital;
+      const finalTotal = curve[curve.length - 1];
       const netDiff = finalTotal - startCapital;
       const netPct = startCapital > 0 ? (netDiff / startCapital) * 100 : 0;
-      const peakTotal = curve.length ? Math.max(...curve) : finalTotal;
-      const troughTotal = curve.length ? Math.min(...curve) : finalTotal;
-
-      const reinvestProfit = positiveRealizedSum * reinvestShare;
-      const pocketProfit = status && status.pocket_usdt != null
-        ? Number(status.pocket_usdt)
-        : positiveRealizedSum * (1 - reinvestShare);
-      const nextBet = BASE_BET_USD + reinvestProfit;
+      const peakTotal = Math.max(...curve);
+      const troughTotal = Math.min(...curve);
+      const nextBet = (currentTotal > 0 ? currentTotal : finalTotal) * FULL_CAPITAL_RATIO;
 
       return {
         startCapital,
@@ -615,9 +604,7 @@
         netPct,
         peakTotal,
         troughTotal,
-        reinvestProfit,
-        pocketProfit,
-        reinvestShare,
+        realizedTotal,
         nextBet,
         curve,
       };
@@ -637,20 +624,20 @@
         mmEl.textContent = `Kezdőtőke: $${info.startCapital.toFixed(2)}`;
       }
       if (boxEl) {
-        const pctReinv = Math.round(info.reinvestShare * 100);
+        const pnlColor = info.realizedTotal >= 0 ? "#22c55e" : "#ef4444";
         boxEl.innerHTML = `
           <div class="lvl-chip">
-            <span class="muted">Tőkébe forgatva (${pctReinv}%)</span>
-            <b style="color:#22c55e;">+$${info.reinvestProfit.toFixed(2)}</b>
-            <span class="muted" style="font-size:0.72rem;">Zseb (${100 - pctReinv}%): $${info.pocketProfit.toFixed(2)}</span>
+            <span class="muted">Realizált PnL (bot)</span>
+            <b style="color:${pnlColor};">${formatSignedUsd(info.realizedTotal)}</b>
+            <span class="muted" style="font-size:0.72rem;">Induló: $${BOT_START_EQUITY_USD.toFixed(2)}</span>
           </div>
           <div class="lvl-chip">
-            <span class="muted">Vételi keret</span>
+            <span class="muted">Vételi keret (99%)</span>
             <b style="color:#60a5fa;">$${info.nextBet.toFixed(2)}</b>
-            <span class="muted" style="font-size:0.72rem;">Alap + forgatott profit</span>
+            <span class="muted" style="font-size:0.72rem;">Teljes tőkés mód</span>
           </div>
           <div class="lvl-chip">
-            <span class="muted">Kezdőtőke / Jelenlegi tőke</span>
+            <span class="muted">Kezdőtőke / Aktuális</span>
             <b>$${info.startCapital.toFixed(2)} / $${info.finalTotal.toFixed(2)}</b>
           </div>
           <div class="lvl-chip">
