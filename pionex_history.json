@@ -78,5 +78,15 @@
     "pnl_usdt": -1.9809,
     "reason": "Stop-Loss (-3.84%)",
     "live": true
+  },
+  {
+    "time": "2026-11-30T04:14:33",
+    "side": "BUY",
+    "price": 72.16,
+    "size": 0.6874,
+    "usdt": 49.6,
+    "pnl_usdt": 0.0,
+    "reason": "4H+15M OK | ADX=54.8 RSI=67.4 VOL=0.87x",
+    "live": true
   }
 ]
