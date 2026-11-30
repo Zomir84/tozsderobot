@@ -510,6 +510,49 @@ def sync_git_safe(runtime_state, now_ts):
         return False
 
 
+def _fetch_chart_series_safe(runtime_state, previous_status, now_ts):
+    import json as _json, urllib.request as _ur, datetime as _dt
+    prev = previous_status if isinstance(previous_status, dict) else {}
+    cache = runtime_state.get('_chart_cache')
+    if isinstance(cache, dict) and (now_ts - cache.get('ts', 0)) < 300 and len(cache.get('chart_daily', [])) >= 2:
+        return cache
+    res = {'ts': now_ts, 'chart_daily': prev.get('chart_daily') if isinstance(prev.get('chart_daily'), list) else [], 'chart_daily_times': prev.get('chart_daily_times') if isinstance(prev.get('chart_daily_times'), list) else [], 'chart_weekly': prev.get('chart_weekly') if isinstance(prev.get('chart_weekly'), list) else [], 'chart_weekly_times': prev.get('chart_weekly_times') if isinstance(prev.get('chart_weekly_times'), list) else []}
+    fmt = chr(37)+'m.'+chr(37)+'d '+chr(37)+'H:'+chr(37)+'M'
+    def _get(bi, bl, yr, yi, mn):
+        try:
+            bs = str(globals().get('BASE_COIN', 'SOL')) + str(globals().get('QUOTE_COIN', 'USDT'))
+            req = _ur.Request(f'https://api.binance.com/api/v3/klines?symbol={bs}&interval={bi}&limit={bl}', headers={'User-Agent': 'Mozilla/5.0'})
+            with _ur.urlopen(req, timeout=8) as r:
+                d = _json.loads(r.read().decode('utf-8'))
+            ps = [round(float(x[4]), 4) for x in d if len(x) > 4]
+            ts = [_dt.datetime.fromtimestamp(int(x[0]) / 1000).strftime(fmt) for x in d if len(x) > 4]
+            if len(ps) >= 2: return ps[-mn:], ts[-mn:]
+        except Exception:
+            pass
+        try:
+            ys = globals().get('YAHOO_SYMBOL', 'SOL-USD')
+            req = _ur.Request(f'https://query1.finance.yahoo.com/v8/finance/chart/{ys}?range={yr}&interval={yi}', headers={'User-Agent': 'Mozilla/5.0'})
+            with _ur.urlopen(req, timeout=8) as r:
+                j = _json.loads(r.read().decode('utf-8'))
+            r0 = j['chart']['result'][0]
+            ta = r0.get('timestamp') or []
+            ca = (r0.get('indicators', {}).get('quote') or [{}])[0].get('close') or []
+            ps, ts = [], []
+            for tv, cv in zip(ta, ca):
+                if tv is not None and cv is not None:
+                    ps.append(round(float(cv), 4))
+                    ts.append(_dt.datetime.fromtimestamp(int(tv)).strftime(fmt))
+            if len(ps) >= 2: return ps[-mn:], ts[-mn:]
+        except Exception:
+            pass
+        return None, None
+    dp, dt = _get('15m', 96, '2d', '15m', 96)
+    if dp: res['chart_daily'], res['chart_daily_times'] = dp, dt
+    wp, wt = _get('1h', 168, '8d', '1h', 168)
+    if wp: res['chart_weekly'], res['chart_weekly_times'] = wp, wt
+    runtime_state['_chart_cache'] = res
+    return res
+
 def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
     pionex = fetch_pionex_snapshot(runtime_state, previous_status, now_ts)
     indicators = fetch_indicators_safe(runtime_state, previous_status, now_ts)
@@ -732,6 +775,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
     status = "TARTAS" if has_position else "VARAKOZAS"
     status_detail = f"{free_crypto:.4f} {BASE_COIN} ({position_usd:.2f} {QUOTE_COIN})"
 
+    _charts = _fetch_chart_series_safe(runtime_state, previous_status, now_ts)
     status_doc = {
         "updated_at": now_dt.isoformat(),
         "symbol": SYMBOL,
@@ -768,6 +812,10 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         "pnl_pct_text": pnl_pct_text,
         "status": status,
         "status_detail": status_detail,
+        "chart_daily": _charts.get("chart_daily", []),
+        "chart_daily_times": _charts.get("chart_daily_times", []),
+        "chart_weekly": _charts.get("chart_weekly", []),
+        "chart_weekly_times": _charts.get("chart_weekly_times", []),
         "recent_trades": recent_trades,
     }
 
