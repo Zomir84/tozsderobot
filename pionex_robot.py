@@ -37,7 +37,7 @@ SELL_COOLDOWN_SECONDS = int(os.getenv("SELL_COOLDOWN_SECONDS", "900"))
 
 ADX_MIN = float(os.getenv("ADX_MIN", "20"))
 RSI_MAX = float(os.getenv("RSI_MAX", "70"))
-STOP_LOSS_PCT = float(os.getenv("STOP_LOSS_PCT", "5.0"))
+STOP_LOSS_PCT = float(os.getenv("STOP_LOSS_PCT", "6.0"))
 TRAILING_START_PCT = float(os.getenv("TRAILING_START_PCT", "1.5"))
 TRAILING_CALLBACK_PCT = float(os.getenv("TRAILING_CALLBACK_PCT", "0.8"))
 

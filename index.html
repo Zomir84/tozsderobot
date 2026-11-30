@@ -269,7 +269,7 @@
           <span class="leg-item"><i class="leg-dot" style="background:#60a5fa;"></i>Bekerülés</span>
           <span class="leg-item"><i class="leg-dot" style="background:#fbbf24;"></i>Trailing start (+1.0%)</span>
           <span class="leg-item"><i class="leg-dot" style="background:#f97316;"></i>ATR Trailing</span>
-          <span class="leg-item"><i class="leg-dot" style="background:#ef4444;"></i>Stop-Loss (-3.5%)</span>
+          <span class="leg-item"><i class="leg-dot" style="background:#ef4444;"></i>Stop-Loss (-6.0%)</span>
         </div>
         <div id="overview-minmax" class="muted" style="margin-top: 10px;">Min: — • Max: —</div>
         <div id="indicators-line" class="muted" style="margin-top: 4px;">
@@ -511,7 +511,7 @@
       const entry = ns.entryPrice;
       const price = ns.price || entry;
       const high = Math.max(Number(s.highest_price || entry), price);
-      const slPct = Number(s.stop_loss_pct || 3.5);
+      const slPct = Number(s.stop_loss_pct || 6.0);
       const trailStartPct = 1.0;
       const trailCbPct = ns.atrCbPct;
 
