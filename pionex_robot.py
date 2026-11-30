@@ -26,7 +26,7 @@ LIVE_TRADING_ENABLED = os.getenv("LIVE_TRADING_ENABLED", "0").strip() in ("1", "
 ORDER_AMOUNT_USDT = float(os.getenv("ORDER_AMOUNT_USDT", "15.0"))
 MIN_ORDER_USDT = float(os.getenv("MIN_ORDER_USDT", "5.0"))
 MIN_POSITION_CRYPTO = float(os.getenv("MIN_POSITION_CRYPTO", "0.01"))
-DEFAULT_ADOPT_ENTRY_PRICE = float(os.getenv("DEFAULT_ADOPT_ENTRY_PRICE", "70.03"))
+DEFAULT_ADOPT_ENTRY_PRICE = float(os.getenv("DEFAULT_ADOPT_ENTRY_PRICE", "72.16"))
 ZERO_POSITION_CONFIRM_CYCLES = int(os.getenv("ZERO_POSITION_CONFIRM_CYCLES", "3"))
 
 CYCLE_SECONDS = int(os.getenv("CYCLE_SECONDS", "45"))
@@ -37,9 +37,9 @@ SELL_COOLDOWN_SECONDS = int(os.getenv("SELL_COOLDOWN_SECONDS", "900"))
 
 ADX_MIN = float(os.getenv("ADX_MIN", "20"))
 RSI_MAX = float(os.getenv("RSI_MAX", "70"))
-STOP_LOSS_PCT = float(os.getenv("STOP_LOSS_PCT", "6.0"))
-TRAILING_START_PCT = float(os.getenv("TRAILING_START_PCT", "1.5"))
-TRAILING_CALLBACK_PCT = float(os.getenv("TRAILING_CALLBACK_PCT", "0.8"))
+STOP_LOSS_PCT = float(os.getenv("STOP_LOSS_PCT", "4.5"))
+TRAILING_START_PCT = float(os.getenv("TRAILING_START_PCT", "2.5"))
+TRAILING_CALLBACK_PCT = float(os.getenv("TRAILING_CALLBACK_PCT", "2.0"))
 
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
@@ -180,7 +180,7 @@ def _adx(highs, lows, closes, period=14):
     return None if (math.isnan(val) or math.isinf(val)) else round(val, 2)
 
 
-def _fetch_yahoo_candles(symbol_yf=YAHOO_SYMBOL, range_str="5d", interval_str="15m"):
+def _fetch_yahoo_candles(symbol_yf=YAHOO_SYMBOL, range_str="60d", interval_str="1h"):
     url = (
         f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol_yf}"
         f"?range={range_str}&interval={interval_str}"
@@ -203,30 +203,39 @@ def _fetch_yahoo_candles(symbol_yf=YAHOO_SYMBOL, range_str="5d", interval_str="1
 
 
 def fetch_indicators_safe(runtime_state, previous_status, now_ts):
-    last_ind = runtime_state.get("last_indicators") or {}
-    fb = {
-        k: previous_status.get(k, last_ind.get(k))
-        for k in ["yf_price", "ma5", "ma15", "ma10", "ma30", "adx", "rsi"]
-    }
+    last_ind = runtime_state.get('last_indicators') or {}
+    fb = {k: previous_status.get(k, last_ind.get(k)) for k in ['yf_price','ma5','ma15','ma10','ma30','adx','rsi','atr','trend_4h_ok','trend_1d_ok']}
     try:
-        candles = _fetch_yahoo_candles()
-        if not candles:
-            return fb
+        candles = _fetch_yahoo_candles(YAHOO_SYMBOL, '60d', '1h')
+        if not candles: return fb
         highs, lows, closes = candles
-        return {
-            "yf_price": round(closes[-1], 4),
-            "ma5": _sma(closes, 5) if _sma(closes, 5) is not None else fb["ma5"],
-            "ma15": _sma(closes, 15) if _sma(closes, 15) is not None else fb["ma15"],
-            "ma10": _sma(closes, 10) if _sma(closes, 10) is not None else fb["ma10"],
-            "ma30": _sma(closes, 30) if _sma(closes, 30) is not None else fb["ma30"],
-            "adx": _adx(highs, lows, closes, 14) if _adx(highs, lows, closes, 14) is not None else fb["adx"],
-            "rsi": _rsi(closes, 14) if _rsi(closes, 14) is not None else fb["rsi"],
-        }
+        atr_val = fb.get('atr')
+        if len(closes) >= 15:
+            trs = [max(highs[i]-lows[i], abs(highs[i]-closes[i-1]), abs(lows[i]-closes[i-1])) for i in range(1, len(closes))]
+            atr_val = round(sum(trs[-14:]) / 14.0, 4)
+        t4_ok = bool(fb.get('trend_4h_ok', False))
+        if len(closes) >= 120:
+            c4 = closes[::-4][::-1]
+            m10_4, m30_4 = _sma(c4, 10), _sma(c4, 30)
+            if m10_4 is not None and m30_4 is not None: t4_ok = bool(m10_4 > m30_4)
+        d1c = runtime_state.get('_d1_cache')
+        if isinstance(d1c, dict) and (now_ts - d1c.get('ts', 0)) < 300 and d1c.get('ok') is not None:
+            t1d_ok = bool(d1c['ok'])
+        else:
+            t1d_ok = bool(fb.get('trend_1d_ok', False))
+            try:
+                dc = _fetch_yahoo_candles(YAHOO_SYMBOL, '6mo', '1d')
+                if dc and len(dc[2]) >= 30:
+                    dcl = dc[2]; e = sum(dcl[:30]) / 30.0
+                    for v in dcl[30:]: e = v * (2.0/31.0) + e * (1.0 - 2.0/31.0)
+                    t1d_ok = bool(dcl[-1] > e)
+                    runtime_state['_d1_cache'] = {'ts': now_ts, 'ok': t1d_ok, 'ema30': round(e, 4), 'close': round(dcl[-1], 4)}
+            except Exception: pass
+        return {'yf_price': round(closes[-1], 4), 'ma5': _sma(closes, 5) if _sma(closes, 5) is not None else fb['ma5'], 'ma15': _sma(closes, 15) if _sma(closes, 15) is not None else fb['ma15'], 'ma10': _sma(closes, 10) if _sma(closes, 10) is not None else fb['ma10'], 'ma30': _sma(closes, 30) if _sma(closes, 30) is not None else fb['ma30'], 'adx': _adx(highs, lows, closes, 14) if _adx(highs, lows, closes, 14) is not None else fb['adx'], 'rsi': _rsi(closes, 14) if _rsi(closes, 14) is not None else fb['rsi'], 'atr': atr_val, 'trend_4h_ok': t4_ok, 'trend_1d_ok': t1d_ok}
     except Exception as exc:
-        print(f"[IND] Figyelmeztetés (korábbi értékek megtartva): {exc}")
-        send_throttled_telegram(runtime_state, "ind_error", f"Indikátor hiba: {exc}", now_ts)
+        print(f'[IND] Figyelmeztetes (korabbi ertekek megtartva): {exc}')
+        send_throttled_telegram(runtime_state, 'ind_error', f'Indikator hiba: {exc}', now_ts)
         return fb
-
 
 def _pionex_signed_request(method, path, params=None, body_obj=None):
     if not PIONEX_API_KEY or not PIONEX_API_SECRET:
@@ -594,6 +603,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
             entry_cost_usdt = round(adopted_size * adopted_entry, 2)
             highest_price = round(max(price, adopted_entry), 4)
             trailing_active = False
+            runtime_state["trailing_stop_px"] = None
             stop_loss_price = round(adopted_entry * (1.0 - STOP_LOSS_PCT / 100.0), 4)
             runtime_state["entry_time"] = runtime_state.get("entry_time") or now_dt.isoformat()
             print(f"[POS] Meglévő {BASE_COIN} átvéve: {adopted_size} @ ${adopted_entry}")
@@ -606,6 +616,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
             entry_cost_usdt = 0.0
             highest_price = None
             trailing_active = False
+            runtime_state["trailing_stop_px"] = None
             stop_loss_price = None
             runtime_state["entry_time"] = None
             zero_pos_streak = 0
@@ -629,6 +640,8 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         and float(ma10) > float(ma30)
         and float(adx) >= ADX_MIN
         and float(rsi) <= RSI_MAX
+        and bool(indicators.get("trend_4h_ok"))
+        and bool(indicators.get("trend_1d_ok"))
     ):
         spend_usdt = min(ORDER_AMOUNT_USDT, free_usdt) if LIVE_TRADING_ENABLED else ORDER_AMOUNT_USDT
         if spend_usdt >= MIN_ORDER_USDT:
@@ -644,6 +657,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
                     entry_cost_usdt = round(fill_usdt, 2)
                     highest_price = round(max(price, fill_px), 4)
                     trailing_active = False
+                    runtime_state["trailing_stop_px"] = None
                     stop_loss_price = round(entry_price * (1.0 - STOP_LOSS_PCT / 100.0), 4)
                     runtime_state["entry_time"] = now_dt.isoformat()
                     runtime_state["last_sold_crypto"] = 0.0
@@ -682,6 +696,15 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         trailing_stop_px = (
             cur_high * (1.0 - TRAILING_CALLBACK_PCT / 100.0) if trailing_active else None
         )
+        if trailing_active:
+            _atr_val = indicators.get("atr")
+            _cb = max(0.006, min(0.04, (float(_atr_val) / price) * 2.5)) if (_atr_val and price > 0) else (TRAILING_CALLBACK_PCT / 100.0)
+            _ct = round(cur_high * (1.0 - _cb), 4)
+            _pt = runtime_state.get("trailing_stop_px")
+            trailing_stop_px = round(max(float(_pt), _ct), 4) if _pt else _ct
+        else:
+            trailing_stop_px = None
+        runtime_state["trailing_stop_px"] = trailing_stop_px
         sl_px = float(stop_loss_price or (ep * (1.0 - STOP_LOSS_PCT / 100.0)))
         stop_loss_price = round(sl_px, 4)
 
@@ -718,6 +741,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
                     entry_cost_usdt = 0.0
                     highest_price = None
                     trailing_active = False
+                    runtime_state["trailing_stop_px"] = None
                     stop_loss_price = None
                     zero_pos_streak = 0
                     runtime_state["entry_time"] = None
@@ -791,6 +815,11 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         "ma30": indicators.get("ma30"),
         "adx": indicators.get("adx"),
         "rsi": indicators.get("rsi"),
+        "atr": indicators.get("atr"),
+        "trend_4h_ok": indicators.get("trend_4h_ok"),
+        "trend_1d_ok": indicators.get("trend_1d_ok"),
+        "trailing_stop_px": runtime_state.get("trailing_stop_px") if has_position else None,
+        "trailing_start_pct": TRAILING_START_PCT,
         "adx_min": ADX_MIN,
         "rsi_max": RSI_MAX,
         "free_usdt": free_usdt,

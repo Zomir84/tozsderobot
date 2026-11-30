@@ -1,25 +1,25 @@
 {
-  "updated_at": "2026-11-30T18:31:03.671989+00:00",
+  "updated_at": "2026-11-30T18:32:38.971649+00:00",
   "symbol": "SOLUSDT",
   "base_coin": "SOL",
   "quote_coin": "USDT",
   "live_trading_enabled": true,
-  "price": 70.66,
-  "pionex_price": 70.66,
-  "yf_price": 70.56,
-  "ma5": 70.646,
-  "ma15": 70.7167,
-  "ma10": 70.748,
-  "ma30": 70.8367,
-  "adx": 11.62,
-  "rsi": 42.62,
+  "price": 70.53,
+  "pionex_price": 70.53,
+  "yf_price": 70.45,
+  "ma5": 70.632,
+  "ma15": 70.712,
+  "ma10": 70.741,
+  "ma30": 70.8343,
+  "adx": 11.36,
+  "rsi": 40.14,
   "adx_min": 20.0,
   "rsi_max": 70.0,
   "free_usdt": 0.5048,
   "free_crypto": 0.694037,
   "next_bet_usdt": 15.0,
-  "position_usd": 49.04,
-  "total_usd": 49.54,
+  "position_usd": 48.95,
+  "total_usd": 49.45,
   "has_position": true,
   "entry_price": 72.16,
   "entry_time": "2026-11-30T04:14:33",
@@ -27,15 +27,14 @@
   "entry_cost_usdt": 49.6,
   "highest_price": 72.16,
   "trailing_active": false,
-  "stop_loss_price": 67.8304,
-  "stop_loss_pct": 6.0,
-  "profit_pct": -2.08,
-  "profit_usdt": -1.03,
-  "pnl_pct_text": "-2.08%",
+  "stop_loss_price": 68.9128,
+  "stop_loss_pct": 4.5,
+  "profit_pct": -2.26,
+  "profit_usdt": -1.12,
+  "pnl_pct_text": "-2.26%",
   "status": "TARTAS",
-  "status_detail": "0.6940 SOL (49.04 USDT)",
+  "status_detail": "0.6940 SOL (48.95 USDT)",
   "chart_daily": [
-    72.45,
     72.58,
     72.57,
     72.27,
@@ -130,10 +129,10 @@
     71.03,
     71.0,
     70.7,
-    70.76
+    70.66,
+    70.64
   ],
   "chart_daily_times": [
-    "11.29 19:30",
     "11.29 19:45",
     "11.29 20:00",
     "11.29 20:15",
@@ -228,7 +227,8 @@
     "11.30 18:30",
     "11.30 18:45",
     "11.30 19:00",
-    "11.30 19:15"
+    "11.30 19:15",
+    "11.30 19:30"
   ],
   "chart_weekly": [
     73.1,
@@ -398,7 +398,7 @@
     70.72,
     70.91,
     71.0,
-    70.76
+    70.64
   ],
   "chart_weekly_times": [
     "11.23 20:00",
@@ -570,5 +570,6 @@
     "11.30 18:00",
     "11.30 19:00"
   ],
-  "recent_trades": []
+  "recent_trades": [],
+  "trailing_stop_px": null
 }
