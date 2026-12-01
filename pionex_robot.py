@@ -304,7 +304,7 @@ def _collect_order_fills(order_id, expected_size=None, ref_price=None):
     try:
         payload = _pionex_signed_request(
             "GET",
-            "/api/v1/trade/fills",
+            "/api/v1/trade/fillsByOrderId",
             params={"symbol": PIONEX_SYMBOL, "orderId": str(order_id)},
         )
         fills = ((payload.get("data") or {}).get("fills")) or []
@@ -314,6 +314,7 @@ def _collect_order_fills(order_id, expected_size=None, ref_price=None):
         total_qty = 0.0
         total_quote = 0.0
         for f in fills:
+            if str(f.get("orderId") or "") not in ("", str(order_id)): continue
             raw_qty = float(f.get("size") or f.get("qty") or 0.0)
             px = float(f.get("price") or ref_price or 0.0)
             raw_quote = float(f.get("quoteAmount") or f.get("amount") or 0.0)
@@ -355,7 +356,7 @@ def _place_pionex_order(side, amount_usdt=None, size_crypto=None, price=None):
     if side.upper() == "BUY":
         body["amount"] = f"{float(amount_usdt):.2f}"
     else:
-        body["size"] = f"{float(size_crypto):.4f}"
+        body["size"] = f"{float(size_crypto):.2f}"
 
     if not LIVE_TRADING_ENABLED:
         est_price = float(price or 0.0)
@@ -380,7 +381,10 @@ def _place_pionex_order(side, amount_usdt=None, size_crypto=None, price=None):
 
     resp = _pionex_signed_request("POST", "/api/v1/trade/order", body_obj=body)
     data = resp.get("data") or {}
-    order_id = str(data.get("orderId") or data.get("order_id") or client_order_id)
+    if not resp.get("result"): raise RuntimeError(f"Pionex order elutasitva: {resp}")
+    raw_oid = data.get("orderId") or data.get("order_id")
+    if not raw_oid: raise RuntimeError(f"Hianyzo Pionex orderId: {resp}")
+    order_id = str(raw_oid)
 
     time.sleep(0.6)
     merged = _collect_order_fills(order_id, expected_size=size_crypto, ref_price=price)
@@ -720,7 +724,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
                 if free_crypto > 0
                 else float(entry_size or 0.0)
             )
-            sell_qty = math.floor(raw_target_qty * 10000.0) / 10000.0
+            sell_qty = math.floor(raw_target_qty * 100.0) / 100.0
             if sell_qty >= MIN_POSITION_CRYPTO:
                 try:
                     res = _place_pionex_order("SELL", size_crypto=sell_qty, price=price)
