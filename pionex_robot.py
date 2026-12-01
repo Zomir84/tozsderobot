@@ -346,7 +346,7 @@ def _collect_order_fills(order_id, expected_size=None, ref_price=None):
 
 
 def _place_pionex_order(side, amount_usdt=None, size_crypto=None, price=None):
-    client_order_id = f"solbot_{int(time.time() * 1000)}"
+    client_order_id = f"solbot-{int(time.time() * 1000)}"
     body = {
         "symbol": PIONEX_SYMBOL,
         "side": side.upper(),
