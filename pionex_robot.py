@@ -632,7 +632,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
 
     buy_cooldown_ok = (now_ts - last_sell_ts) >= BUY_COOLDOWN_SECONDS
 
-    if (
+    if (not runtime_state.get("manual_buy_paused")) and (
         not has_position
         and price > 0
         and buy_cooldown_ok
@@ -688,7 +688,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
                 print(f"[TRADE] BUY hiba: {exc}")
                 send_throttled_telegram(runtime_state, "trade_buy_err", f"BUY hiba: {exc}", now_ts)
 
-    elif has_position and price > 0 and entry_price and sell_cooldown_ok:
+    elif has_position and price > 0 and entry_price and (sell_cooldown_ok or runtime_state.get("manual_sell_requested")):
         ep = float(entry_price)
         cur_high = max(float(highest_price or ep), price)
         highest_price = round(cur_high, 4)
@@ -719,6 +719,8 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         elif trailing_active and trailing_stop_px is not None and price <= trailing_stop_px:
             sell_reason = f"TRAILING_STOP ({cur_profit_pct:.2f}%)"
 
+        if runtime_state.get("manual_sell_requested"):
+            sell_reason = f"MANUAL_SELL ({cur_profit_pct:.2f}%)"
         if sell_reason:
             raw_target_qty = (
                 min(float(entry_size or free_crypto), free_crypto)
@@ -747,6 +749,10 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
                     highest_price = None
                     trailing_active = False
                     runtime_state["trailing_stop_px"] = None
+                    if runtime_state.get("manual_sell_requested"):
+                        runtime_state["manual_sell_requested"] = False
+                        runtime_state["manual_buy_paused"] = True
+                        tg_ctrl.send_menu("⏸️ Manuális eladás kész! Az új vételek szünetelnek.\nFolytatáshoz nyomd meg a ▶️ Start gombot.")
                     stop_loss_price = None
                     zero_pos_streak = 0
                     runtime_state["entry_time"] = None
@@ -858,6 +864,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
     return status_doc
 
 
+import tg_ctrl
 def run_robot_forever():
     runtime_state = load_json_safe(
         STATE_FILE,
@@ -873,17 +880,21 @@ def run_robot_forever():
         f"[{utc_now().strftime('%Y-%m-%d %H:%M:%S')} UTC] "
         f"Pionex SOL Robot elindult. (LIVE_TRADING_ENABLED={LIVE_TRADING_ENABLED})"
     )
+    tg_ctrl.init_menu(runtime_state, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, STATUS_FILE)
     while True:
         now_dt = utc_now()
         now_ts = time.time()
         try:
             previous_status = load_json_safe(STATUS_FILE, {})
             evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts)
+            if runtime_state.get("manual_sell_requested"):
+                runtime_state["manual_sell_requested"] = False
+                tg_ctrl.send_menu("⚠️ A manuális eladás nem teljesült (nincs eladható mennyiség vagy API hiba). Ellenőrizd a naplót!")
             sync_git_safe(runtime_state, now_ts)
         except Exception as exc:
             print(f"[ERROR] Ciklus hiba: {exc}")
             send_throttled_telegram(runtime_state, "loop_error", f"Ciklus hiba: {exc}", now_ts)
-        time.sleep(CYCLE_SECONDS)
+        tg_ctrl.sleep_poll(runtime_state, CYCLE_SECONDS)
 
 
 if __name__ == "__main__":
