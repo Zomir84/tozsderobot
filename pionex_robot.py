@@ -705,7 +705,8 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
             _cb = max(0.006, min(0.04, (float(_atr_val) / price) * 2.5)) if (_atr_val and price > 0) else (TRAILING_CALLBACK_PCT / 100.0)
             _ct = round(cur_high * (1.0 - _cb), 4)
             _pt = runtime_state.get("trailing_stop_px")
-            trailing_stop_px = round(max(float(_pt), _ct), 4) if _pt else _ct
+            _be = round(ep * 1.002, 4)
+            trailing_stop_px = round(max(float(_pt), _ct, _be), 4) if _pt else round(max(_ct, _be), 4)
         else:
             trailing_stop_px = None
         runtime_state["trailing_stop_px"] = trailing_stop_px
