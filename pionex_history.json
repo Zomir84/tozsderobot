@@ -88,5 +88,16 @@
     "pnl_usdt": 0.0,
     "reason": "4H+15M OK | ADX=54.8 RSI=67.4 VOL=0.87x",
     "live": true
+  },
+  {
+    "time": "2026-12-01T14:01:39.430976+00:00",
+    "side": "SELL",
+    "price": 70.8064,
+    "size": 0.694037,
+    "usdt": 49.14,
+    "pnl_usdt": -0.94,
+    "reason": "TRAILING_STOP (1.01%)",
+    "order_id": "solbot_1796133701614",
+    "simulated": false
   }
 ]
