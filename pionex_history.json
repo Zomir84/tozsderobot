@@ -88,5 +88,16 @@
     "pnl_usdt": 0.0,
     "reason": "4H+15M OK | ADX=54.8 RSI=67.4 VOL=0.87x",
     "live": true
+  },
+  {
+    "time": "2026-12-01T19:28:51.442157+00:00",
+    "side": "SELL",
+    "price": 73.69,
+    "size": 0.69,
+    "usdt": 50.85,
+    "pnl_usdt": 1.06,
+    "reason": "MANUAL_SELL (2.12%)",
+    "order_id": "11016007677055702",
+    "simulated": false
   }
 ]
