@@ -632,11 +632,10 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
 
     buy_cooldown_ok = (now_ts - last_sell_ts) >= BUY_COOLDOWN_SECONDS
 
-    if (not runtime_state.get("manual_buy_paused")) and (
-        not has_position
-        and price > 0
+    manual_buy_req = bool(runtime_state.get("manual_buy_requested"))
+    auto_buy_ok = (
+        (not runtime_state.get("manual_buy_paused"))
         and buy_cooldown_ok
-        and free_usdt >= MIN_ORDER_USDT
         and ma10 is not None
         and ma30 is not None
         and adx is not None
@@ -646,7 +645,8 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         and float(rsi) <= RSI_MAX
         and bool(indicators.get("trend_4h_ok"))
         and bool(indicators.get("trend_1d_ok"))
-    ):
+    )
+    if not has_position and price > 0 and free_usdt >= MIN_ORDER_USDT and (manual_buy_req or auto_buy_ok):
         spend_usdt = min(ORDER_AMOUNT_USDT, free_usdt) if LIVE_TRADING_ENABLED else ORDER_AMOUNT_USDT
         if spend_usdt >= MIN_ORDER_USDT:
             try:
@@ -680,8 +680,12 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
                     }
                     recent_trades = ([trade_rec] + recent_trades)[:30]
                     append_history_event(trade_rec)
+                    if manual_buy_req:
+                        runtime_state["manual_buy_requested"] = False
+                        tg_ctrl.send_menu(f"✅ Manuális vétel kész @ ${entry_price} | {entry_size} {BASE_COIN} (${entry_cost_usdt})\nStop-Loss: ${stop_loss_price}")
                     mode_tag = "[SIM] " if res["simulated"] else ""
-                    msg = f"{mode_tag}BUY @ ${entry_price} | {entry_size} {BASE_COIN} (${entry_cost_usdt})"
+                    buy_tag = "MANUAL_BUY" if manual_buy_req else "BUY"
+                    msg = f"{mode_tag}{buy_tag} @ ${entry_price} | {entry_size} {BASE_COIN} (${entry_cost_usdt})"
                     print(f"[TRADE] {msg}")
                     send_throttled_telegram(runtime_state, "trade_buy", msg, now_ts, cooldown_seconds=60)
             except Exception as exc:
@@ -890,6 +894,9 @@ def run_robot_forever():
             if runtime_state.get("manual_sell_requested"):
                 runtime_state["manual_sell_requested"] = False
                 tg_ctrl.send_menu("⚠️ A manuális eladás nem teljesült (nincs eladható mennyiség vagy API hiba). Ellenőrizd a naplót!")
+            if runtime_state.get("manual_buy_requested"):
+                runtime_state["manual_buy_requested"] = False
+                tg_ctrl.send_menu("⚠️ A manuális vétel nem teljesült (már van pozíció, kevés az USDT vagy API hiba). Ellenőrizd a naplót!")
             sync_git_safe(runtime_state, now_ts)
         except Exception as exc:
             print(f"[ERROR] Ciklus hiba: {exc}")

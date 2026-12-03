@@ -1,6 +1,6 @@
 import json, pathlib, time, urllib.request
 _CFG = {}
-_KB = {"keyboard": [[{"text": "\U0001f534 Elad\u00e1s"}, {"text": "\u23f8\ufe0f Sz\u00fcnet"}], [{"text": "\u25b6\ufe0f Start"}, {"text": "\U0001f4ca \u00c1llapot"}]], "resize_keyboard": True, "is_persistent": True}
+_KB = {"keyboard": [[{"text": "\U0001f7e2 V\u00e9tel"}, {"text": "\U0001f534 Elad\u00e1s"}], [{"text": "\u25b6\ufe0f Start"}, {"text": "\u23f8\ufe0f Sz\u00fcnet"}], [{"text": "\U0001f4ca \u00c1llapot"}]], "resize_keyboard": True, "is_persistent": True}
 def _load_st():
     try: return json.loads(pathlib.Path(_CFG["sf"]).read_text(encoding="utf-8-sig"))
     except Exception: return {}
@@ -53,6 +53,11 @@ def poll_once(rs, pt=3):
                 rs["manual_sell_requested"] = True; rs["manual_buy_paused"] = True; wake = True
             elif cd == "cancel_sell":
                 _api("editMessageText", {"chat_id": _CFG["cid"], "message_id": mid, "text": "\u274c Manu\u00e1lis elad\u00e1s megszak\u00edtva."}, to=8)
+            elif cd == "confirm_buy":
+                _api("editMessageText", {"chat_id": _CFG["cid"], "message_id": mid, "text": "\u23f3 Manu\u00e1lis v\u00e9tel ind\u00edt\u00e1sa..."}, to=8)
+                rs["manual_buy_requested"] = True; wake = True
+            elif cd == "cancel_buy":
+                _api("editMessageText", {"chat_id": _CFG["cid"], "message_id": mid, "text": "\u274c Manu\u00e1lis v\u00e9tel megszak\u00edtva."}, to=8)
             continue
         msg = u.get("message")
         if not msg or str((msg.get("chat") or {}).get("id") or "") != _CFG["cid"]: continue
@@ -64,6 +69,16 @@ def poll_once(rs, pt=3):
                 ikb = {"inline_keyboard": [[{"text": "\u2705 Igen, eladom", "callback_data": "confirm_sell"}, {"text": "\u274c M\u00e9gse", "callback_data": "cancel_sell"}]]}
                 send_menu(f"\u26a0\ufe0f Biztosan eladod a {sol} SOL poz\u00edci\u00f3t piaci \u00e1ron (~${px}, PnL: ${pnl})?\n(Ut\u00e1na a v\u00e9tel sz\u00fcnetel a Start gombig.)", reply_markup=ikb)
             else: send_menu("\u2139\ufe0f Jelenleg nincs nyitott SOL poz\u00edci\u00f3.")
+        elif tl in ("/vetel", "vetel", "v\u00e9tel") or "\U0001f7e2" in txt:
+            st = _load_st()
+            if st.get("has_position"):
+                send_menu("\u2139\ufe0f M\u00e1r van nyitott SOL poz\u00edci\u00f3.")
+            elif float(st.get("free_usdt") or 0) < 10:
+                send_menu(f"\u26a0\ufe0f Nincs el\u00e9g szabad USDT (min $10, jelenleg: ${st.get('free_usdt', 0)}).")
+            else:
+                usdt, px = st.get("free_usdt", 0), st.get("price", 0)
+                ikb = {"inline_keyboard": [[{"text": "\u2705 Igen, veszek", "callback_data": "confirm_buy"}, {"text": "\u274c M\u00e9gse", "callback_data": "cancel_buy"}]]}
+                send_menu(f"\u26a0\ufe0f Biztosan veszel SOL-t piaci \u00e1ron (~${px}, szabad: ${usdt} USDT)?\n(A robot SL/Trailing v\u00e9delme automatikusan akt\u00edv lesz.)", reply_markup=ikb)
         elif tl in ("/start", "start") or "\u25b6" in txt:
             rs["manual_buy_paused"] = False; rs["manual_sell_requested"] = False
             send_menu("\u25b6\ufe0f Automatikus v\u00e9tel AKT\u00cdV! A robot figyeli a besz\u00e1ll\u00e1si felt\u00e9teleket."); wake = True
