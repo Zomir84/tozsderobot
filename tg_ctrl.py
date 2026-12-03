@@ -71,14 +71,13 @@ def poll_once(rs, pt=3):
             else: send_menu("\u2139\ufe0f Jelenleg nincs nyitott SOL poz\u00edci\u00f3.")
         elif tl in ("/vetel", "vetel", "v\u00e9tel") or "\U0001f7e2" in txt:
             st = _load_st()
-            if st.get("has_position"):
-                send_menu("\u2139\ufe0f M\u00e1r van nyitott SOL poz\u00edci\u00f3.")
-            elif float(st.get("free_usdt") or 0) < 10:
+            if float(st.get("free_usdt") or 0) < 10:
                 send_menu(f"\u26a0\ufe0f Nincs el\u00e9g szabad USDT (min $10, jelenleg: ${st.get('free_usdt', 0)}).")
             else:
                 usdt, px = st.get("free_usdt", 0), st.get("price", 0)
+                dca_txt = " (R\u00c1V\u00c9TEL a megl\u00e9v\u0151 poz\u00edci\u00f3ra)" if st.get("has_position") else ""
                 ikb = {"inline_keyboard": [[{"text": "\u2705 Igen, veszek", "callback_data": "confirm_buy"}, {"text": "\u274c M\u00e9gse", "callback_data": "cancel_buy"}]]}
-                send_menu(f"\u26a0\ufe0f Biztosan veszel SOL-t piaci \u00e1ron (~${px}, szabad: ${usdt} USDT)?\n(A robot SL/Trailing v\u00e9delme automatikusan akt\u00edv lesz.)", reply_markup=ikb)
+                send_menu(f"\u26a0\ufe0f Biztosan veszel SOL-t piaci \u00e1ron (~${px}, szabad: ${usdt} USDT){dca_txt}?\n(A robot SL/Trailing v\u00e9delme automatikusan friss\u00fcl.)", reply_markup=ikb)
         elif tl in ("/start", "start") or "\u25b6" in txt:
             rs["manual_buy_paused"] = False; rs["manual_sell_requested"] = False
             send_menu("\u25b6\ufe0f Automatikus v\u00e9tel AKT\u00cdV! A robot figyeli a besz\u00e1ll\u00e1si felt\u00e9teleket."); wake = True

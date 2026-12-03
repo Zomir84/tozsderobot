@@ -646,7 +646,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         and bool(indicators.get("trend_4h_ok"))
         and bool(indicators.get("trend_1d_ok"))
     )
-    if not has_position and price > 0 and free_usdt >= MIN_ORDER_USDT and (manual_buy_req or auto_buy_ok):
+    if price > 0 and free_usdt >= MIN_ORDER_USDT and (manual_buy_req or (not has_position and auto_buy_ok)):
         spend_usdt = math.floor(free_usdt * 100.0) / 100.0 if LIVE_TRADING_ENABLED else ORDER_AMOUNT_USDT
         if spend_usdt >= MIN_ORDER_USDT:
             try:
@@ -655,11 +655,21 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
                 fill_qty = float(res["filled_qty"] or 0.0)
                 fill_usdt = float(res["filled_usdt"] or spend_usdt)
                 if fill_qty > 0 and fill_px > 0:
-                    has_position = True
-                    entry_price = round(fill_px, 4)
-                    entry_size = round(fill_qty, 6)
-                    entry_cost_usdt = round(fill_usdt, 2)
-                    highest_price = round(max(price, fill_px), 4)
+                    if has_position and entry_price and entry_size:
+                        old_qty = float(entry_size)
+                        old_cost = float(entry_cost_usdt or (old_qty * float(entry_price)))
+                        new_qty = old_qty + fill_qty
+                        new_cost = old_cost + fill_usdt
+                        entry_size = round(new_qty, 6)
+                        entry_cost_usdt = round(new_cost, 2)
+                        entry_price = round(new_cost / new_qty, 4) if new_qty > 0 else round(fill_px, 4)
+                        highest_price = round(max(float(highest_price or entry_price), price, fill_px), 4)
+                    else:
+                        has_position = True
+                        entry_price = round(fill_px, 4)
+                        entry_size = round(fill_qty, 6)
+                        entry_cost_usdt = round(fill_usdt, 2)
+                        highest_price = round(max(price, fill_px), 4)
                     trailing_active = False
                     runtime_state["trailing_stop_px"] = None
                     stop_loss_price = round(entry_price * (1.0 - STOP_LOSS_PCT / 100.0), 4)
