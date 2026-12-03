@@ -647,7 +647,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         and bool(indicators.get("trend_1d_ok"))
     )
     if not has_position and price > 0 and free_usdt >= MIN_ORDER_USDT and (manual_buy_req or auto_buy_ok):
-        spend_usdt = min(ORDER_AMOUNT_USDT, free_usdt) if LIVE_TRADING_ENABLED else ORDER_AMOUNT_USDT
+        spend_usdt = math.floor(free_usdt * 100.0) / 100.0 if LIVE_TRADING_ENABLED else ORDER_AMOUNT_USDT
         if spend_usdt >= MIN_ORDER_USDT:
             try:
                 res = _place_pionex_order("BUY", amount_usdt=spend_usdt, price=price)
