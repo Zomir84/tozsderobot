@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-03T22:05:57.788896+00:00",
+  "updated_at": "2026-12-03T22:08:19.852336+00:00",
   "symbol": "SOLUSDT",
   "base_coin": "SOL",
   "quote_coin": "USDT",
   "live_trading_enabled": true,
-  "price": 69.75,
-  "pionex_price": 69.75,
-  "yf_price": 69.62,
-  "ma5": 68.638,
-  "ma15": 66.84,
-  "ma10": 68.038,
-  "ma30": 68.564,
+  "price": 69.66,
+  "pionex_price": 69.66,
+  "yf_price": 69.56,
+  "ma5": 68.588,
+  "ma15": 66.8233,
+  "ma10": 68.013,
+  "ma30": 68.5557,
   "adx": 26.14,
-  "rsi": 55.91,
-  "atr": 1.4693,
+  "rsi": 55.82,
+  "atr": 1.4657,
   "trend_4h_ok": false,
   "trend_1d_ok": false,
   "trailing_stop_px": null,
@@ -34,9 +34,9 @@
   "trailing_active": false,
   "stop_loss_price": 68.9128,
   "stop_loss_pct": 4.5,
-  "profit_pct": -3.34,
-  "profit_usdt": -0.03,
-  "pnl_pct_text": "-3.34%",
+  "profit_pct": -3.46,
+  "profit_usdt": -0.04,
+  "pnl_pct_text": "-3.46%",
   "status": "TARTAS",
   "status_detail": "0.0143 SOL (1.00 USDT)",
   "chart_daily": [
@@ -135,7 +135,7 @@
     69.3,
     69.69,
     69.41,
-    69.65
+    69.64
   ],
   "chart_daily_times": [
     "12.02 23:15",
@@ -403,7 +403,7 @@
     66.49,
     68.3,
     69.41,
-    69.65
+    69.64
   ],
   "chart_weekly_times": [
     "11.27 00:00",
