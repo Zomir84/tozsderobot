@@ -148,5 +148,14 @@
     "reason": "MANUAL_SELL (7.27%)",
     "order_id": "11016007677837728",
     "simulated": false
+  },
+  {
+    "time": "2026-12-04T18:44:55.512346+00:00",
+    "side": "BUY",
+    "price": 62.95,
+    "size": 0.821446,
+    "usdt": 51.71,
+    "order_id": "11016007678329126",
+    "simulated": false
   }
 ]
