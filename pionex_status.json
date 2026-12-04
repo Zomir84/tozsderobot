@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-04T17:24:16.956981+00:00",
+  "updated_at": "2026-12-04T17:26:41.632040+00:00",
   "symbol": "SOLUSDT",
   "base_coin": "SOL",
   "quote_coin": "USDT",
   "live_trading_enabled": true,
-  "price": 64.58,
-  "pionex_price": 64.58,
-  "yf_price": 64.48,
-  "ma5": 64.428,
-  "ma15": 65.954,
-  "ma10": 65.392,
-  "ma30": 66.9207,
+  "price": 64.41,
+  "pionex_price": 64.41,
+  "yf_price": 64.33,
+  "ma5": 64.384,
+  "ma15": 65.9393,
+  "ma10": 65.37,
+  "ma30": 66.9133,
   "adx": 19.1,
-  "rsi": 34.87,
-  "atr": 1.0843,
+  "rsi": 33.91,
+  "atr": 1.09,
   "trend_4h_ok": false,
   "trend_1d_ok": false,
   "trailing_stop_px": null,
@@ -23,8 +23,8 @@
   "free_usdt": 51.718,
   "free_crypto": 0.014336,
   "next_bet_usdt": 15.0,
-  "position_usd": 0.93,
-  "total_usd": 52.65,
+  "position_usd": 0.92,
+  "total_usd": 52.64,
   "has_position": false,
   "entry_price": null,
   "entry_time": null,
@@ -38,7 +38,7 @@
   "profit_usdt": 0.0,
   "pnl_pct_text": "0.00%",
   "status": "VARAKOZAS",
-  "status_detail": "0.0143 SOL (0.93 USDT)",
+  "status_detail": "0.0143 SOL (0.92 USDT)",
   "chart_daily": [
     68.2,
     67.7,
@@ -135,7 +135,7 @@
     64.23,
     64.27,
     64.58,
-    64.62
+    64.41
   ],
   "chart_daily_times": [
     "12.03 18:30",
@@ -403,7 +403,7 @@
     64.87,
     64.31,
     64.27,
-    64.62
+    64.41
   ],
   "chart_weekly_times": [
     "11.27 19:00",
