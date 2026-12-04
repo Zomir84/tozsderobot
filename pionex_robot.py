@@ -24,7 +24,7 @@ PIONEX_API_SECRET = os.getenv("PIONEX_API_SECRET", "").strip()
 
 LIVE_TRADING_ENABLED = os.getenv("LIVE_TRADING_ENABLED", "0").strip() in ("1", "true", "yes", "on")
 ORDER_AMOUNT_USDT = float(os.getenv("ORDER_AMOUNT_USDT", "15.0"))
-MIN_ORDER_USDT = float(os.getenv("MIN_ORDER_USDT", "5.0"))
+MIN_ORDER_USDT = float(os.getenv("MIN_ORDER_USDT", "10.0"))
 MIN_POSITION_CRYPTO = float(os.getenv("MIN_POSITION_CRYPTO", "0.01"))
 DEFAULT_ADOPT_ENTRY_PRICE = float(os.getenv("DEFAULT_ADOPT_ENTRY_PRICE", "72.16"))
 ZERO_POSITION_CONFIRM_CYCLES = int(os.getenv("ZERO_POSITION_CONFIRM_CYCLES", "3"))
