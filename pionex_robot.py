@@ -596,7 +596,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         and not sell_cooldown_ok
     )
 
-    if free_crypto >= MIN_POSITION_CRYPTO:
+    if free_crypto >= MIN_POSITION_CRYPTO and (price <= 0 or (free_crypto * price) >= MIN_ORDER_USDT):
         zero_pos_streak = 0
         if not has_position and price > 0 and not unchanged_after_sell:
             adopted_entry = round(float(entry_price or DEFAULT_ADOPT_ENTRY_PRICE), 4)
@@ -742,7 +742,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
                 else float(entry_size or 0.0)
             )
             sell_qty = math.floor(raw_target_qty * 100.0) / 100.0
-            if sell_qty >= MIN_POSITION_CRYPTO:
+            if sell_qty >= MIN_POSITION_CRYPTO and (sell_qty * price) >= MIN_ORDER_USDT:
                 try:
                     res = _place_pionex_order("SELL", size_crypto=sell_qty, price=price)
                     sell_px = float(res["avg_price"] or price)
