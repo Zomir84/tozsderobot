@@ -168,5 +168,14 @@
     "reason": "STOP_LOSS (-4.83%)",
     "order_id": "11016007678436109",
     "simulated": false
+  },
+  {
+    "time": "2026-12-05T03:21:38.730289+00:00",
+    "side": "BUY",
+    "price": 56.78,
+    "size": 0.865446,
+    "usdt": 49.14,
+    "order_id": "11016007678686722",
+    "simulated": false
   }
 ]
