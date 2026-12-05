@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-05T17:01:38.252141+00:00",
+  "updated_at": "2026-12-05T17:04:02.716997+00:00",
   "symbol": "SOLUSDT",
   "base_coin": "SOL",
   "quote_coin": "USDT",
   "live_trading_enabled": true,
-  "price": 55.73,
-  "pionex_price": 55.73,
-  "yf_price": 55.66,
-  "ma5": 55.27,
-  "ma15": 56.1053,
-  "ma10": 55.507,
-  "ma30": 58.296,
-  "adx": 57.95,
-  "rsi": 38.31,
-  "atr": 1.3321,
+  "price": 55.8,
+  "pionex_price": 55.8,
+  "yf_price": 55.72,
+  "ma5": 55.26,
+  "ma15": 56.102,
+  "ma10": 55.502,
+  "ma30": 58.2943,
+  "adx": 57.91,
+  "rsi": 38.93,
+  "atr": 1.3521,
   "trend_4h_ok": false,
   "trend_1d_ok": false,
   "trailing_stop_px": 53.9978,
@@ -23,8 +23,8 @@
   "free_usdt": 0.0096,
   "free_crypto": 0.882929,
   "next_bet_usdt": 15.0,
-  "position_usd": 49.21,
-  "total_usd": 49.22,
+  "position_usd": 49.27,
+  "total_usd": 49.28,
   "has_position": true,
   "entry_price": 53.89,
   "entry_time": "2026-12-05T16:13:31.874984+00:00",
@@ -34,13 +34,12 @@
   "trailing_active": true,
   "stop_loss_price": 51.465,
   "stop_loss_pct": 4.5,
-  "profit_pct": 3.41,
-  "profit_usdt": 1.59,
-  "pnl_pct_text": "+3.41%",
+  "profit_pct": 3.54,
+  "profit_usdt": 1.65,
+  "pnl_pct_text": "+3.54%",
   "status": "TARTAS",
-  "status_detail": "0.8829 SOL (49.21 USDT)",
+  "status_detail": "0.8829 SOL (49.27 USDT)",
   "chart_daily": [
-    64.58,
     64.4,
     64.18,
     63.93,
@@ -135,10 +134,10 @@
     54.2,
     54.28,
     54.87,
-    55.78
+    55.74,
+    55.66
   ],
   "chart_daily_times": [
-    "12.04 18:00",
     "12.04 18:15",
     "12.04 18:30",
     "12.04 18:45",
@@ -233,10 +232,10 @@
     "12.05 17:00",
     "12.05 17:15",
     "12.05 17:30",
-    "12.05 17:45"
+    "12.05 17:45",
+    "12.05 18:00"
   ],
   "chart_weekly": [
-    70.3,
     70.48,
     70.55,
     70.48,
@@ -403,10 +402,10 @@
     55.19,
     55.32,
     54.17,
-    55.78
+    55.74,
+    55.66
   ],
   "chart_weekly_times": [
-    "11.28 18:00",
     "11.28 19:00",
     "11.28 20:00",
     "11.28 21:00",
@@ -573,7 +572,8 @@
     "12.05 14:00",
     "12.05 15:00",
     "12.05 16:00",
-    "12.05 17:00"
+    "12.05 17:00",
+    "12.05 18:00"
   ],
   "recent_trades": [
     {
