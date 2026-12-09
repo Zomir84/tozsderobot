@@ -644,7 +644,6 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         and float(adx) >= ADX_MIN
         and float(rsi) <= RSI_MAX
         and bool(indicators.get("trend_4h_ok"))
-        and bool(indicators.get("trend_1d_ok"))
     )
     if price > 0 and free_usdt >= MIN_ORDER_USDT and (manual_buy_req or (not has_position and auto_buy_ok)):
         spend_usdt = math.floor(free_usdt * 100.0) / 100.0 if LIVE_TRADING_ENABLED else ORDER_AMOUNT_USDT
