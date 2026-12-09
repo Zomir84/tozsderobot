@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-09T16:03:46.305873+00:00",
+  "updated_at": "2026-12-09T16:06:09.284591+00:00",
   "symbol": "SOLUSDT",
   "base_coin": "SOL",
   "quote_coin": "USDT",
   "live_trading_enabled": true,
-  "price": 62.73,
-  "pionex_price": 62.73,
-  "yf_price": 62.68,
-  "ma5": 62.62,
-  "ma15": 61.008,
-  "ma10": 61.677,
-  "ma30": 60.336,
-  "adx": 30.19,
-  "rsi": 70.56,
-  "atr": 0.7179,
+  "price": 62.61,
+  "pionex_price": 62.61,
+  "yf_price": 62.59,
+  "ma5": 62.598,
+  "ma15": 61.0007,
+  "ma10": 61.666,
+  "ma30": 60.3323,
+  "adx": 30.08,
+  "rsi": 69.43,
+  "atr": 0.7221,
   "trend_4h_ok": true,
   "trend_1d_ok": false,
   "trailing_stop_px": null,
@@ -25,19 +25,19 @@
   "next_bet_usdt": 15.0,
   "position_usd": 1.44,
   "total_usd": 51.81,
-  "has_position": false,
-  "entry_price": null,
-  "entry_time": null,
-  "entry_size": null,
-  "entry_cost_usdt": 0.0,
-  "highest_price": null,
+  "has_position": true,
+  "entry_price": 62.61,
+  "entry_time": "2026-12-09T16:06:09.284591+00:00",
+  "entry_size": 0.804504,
+  "entry_cost_usdt": 50.37,
+  "highest_price": 62.61,
   "trailing_active": false,
-  "stop_loss_price": null,
+  "stop_loss_price": 59.7925,
   "stop_loss_pct": 4.5,
   "profit_pct": 0.0,
   "profit_usdt": 0.0,
-  "pnl_pct_text": "0.00%",
-  "status": "VARAKOZAS",
+  "pnl_pct_text": "+0.00%",
+  "status": "TARTAS",
   "status_detail": "0.0229 SOL (1.44 USDT)",
   "chart_daily": [
     59.03,
@@ -135,7 +135,7 @@
     62.63,
     62.74,
     62.82,
-    62.87
+    62.6
   ],
   "chart_daily_times": [
     "12.08 17:15",
@@ -403,7 +403,7 @@
     62.09,
     62.93,
     62.82,
-    62.87
+    62.6
   ],
   "chart_weekly_times": [
     "12.02 18:00",
@@ -576,6 +576,15 @@
     "12.09 17:00"
   ],
   "recent_trades": [
+    {
+      "time": "2026-12-09T16:06:09.284591+00:00",
+      "side": "BUY",
+      "price": 62.61,
+      "size": 0.804504,
+      "usdt": 50.37,
+      "order_id": "11016007680031367",
+      "simulated": false
+    },
     {
       "time": "2026-12-06T06:22:21.028228+00:00",
       "side": "SELL",
