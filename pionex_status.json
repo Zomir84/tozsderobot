@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T21:04:31.694089+00:00",
+  "updated_at": "2026-12-12T21:06:58.571751+00:00",
   "symbol": "SOLUSDT",
   "base_coin": "SOL",
   "quote_coin": "USDT",
@@ -11,9 +11,9 @@
   "ma15": 57.7633,
   "ma10": 57.707,
   "ma30": 57.499,
-  "adx": 17.09,
+  "adx": 17.14,
   "rsi": 46.59,
-  "atr": 0.2893,
+  "atr": 0.2907,
   "trend_4h_ok": false,
   "trend_1d_ok": false,
   "trailing_stop_px": null,
