@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-18T18:36:26.338251+00:00",
+  "updated_at": "2026-12-18T18:39:01.384716+00:00",
   "symbol": "SOLUSDT",
   "base_coin": "SOL",
   "quote_coin": "USDT",
   "live_trading_enabled": true,
-  "price": 57.75,
-  "pionex_price": 57.75,
-  "yf_price": 57.69,
-  "ma5": 57.148,
-  "ma15": 55.9367,
-  "ma10": 56.181,
-  "ma30": 56.4397,
+  "price": 57.67,
+  "pionex_price": 57.67,
+  "yf_price": 57.61,
+  "ma5": 57.13,
+  "ma15": 55.9307,
+  "ma10": 56.172,
+  "ma30": 56.4367,
   "adx": 29.58,
-  "rsi": 65.86,
-  "atr": 0.5979,
+  "rsi": 64.94,
+  "atr": 0.6014,
   "trend_4h_ok": true,
   "trend_1d_ok": false,
   "trailing_stop_px": null,
@@ -135,7 +135,7 @@
     57.37,
     57.41,
     57.67,
-    57.81
+    57.66
   ],
   "chart_daily_times": [
     "12.17 19:45",
@@ -403,7 +403,7 @@
     56.31,
     56.87,
     57.37,
-    57.81
+    57.66
   ],
   "chart_weekly_times": [
     "12.11 20:00",
