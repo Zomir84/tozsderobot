@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-19T17:39:15.765247+00:00",
+  "updated_at": "2026-12-19T17:41:40.299904+00:00",
   "symbol": "SOLUSDT",
   "base_coin": "SOL",
   "quote_coin": "USDT",
   "live_trading_enabled": true,
-  "price": 59.35,
-  "pionex_price": 59.35,
+  "price": 59.28,
+  "pionex_price": 59.28,
   "yf_price": 60.17,
   "ma5": 60.246,
   "ma15": 60.1807,
@@ -20,25 +20,25 @@
   "trailing_start_pct": 2.5,
   "adx_min": 20.0,
   "rsi_max": 70.0,
-  "free_usdt": 48.96,
-  "free_crypto": 0.029601,
+  "free_usdt": 0.0,
+  "free_crypto": 0.854681,
   "next_bet_usdt": 15.0,
-  "position_usd": 1.76,
-  "total_usd": 50.72,
-  "has_position": false,
-  "entry_price": null,
-  "entry_time": null,
-  "entry_size": null,
-  "entry_cost_usdt": 0.0,
-  "highest_price": null,
+  "position_usd": 50.67,
+  "total_usd": 50.67,
+  "has_position": true,
+  "entry_price": 59.3,
+  "entry_time": "2026-12-19T17:40:51.785526+00:00",
+  "entry_size": 0.825632,
+  "entry_cost_usdt": 48.96,
+  "highest_price": 59.3,
   "trailing_active": false,
-  "stop_loss_price": null,
+  "stop_loss_price": 56.6315,
   "stop_loss_pct": 4.5,
-  "profit_pct": 0.0,
-  "profit_usdt": 0.0,
-  "pnl_pct_text": "0.00%",
-  "status": "VARAKOZAS",
-  "status_detail": "0.0296 SOL (1.76 USDT)",
+  "profit_pct": -0.03,
+  "profit_usdt": -0.02,
+  "pnl_pct_text": "-0.03%",
+  "status": "TARTAS",
+  "status_detail": "0.8547 SOL (50.67 USDT)",
   "chart_daily": [
     57.37,
     57.41,
@@ -135,7 +135,7 @@
     60.22,
     60.06,
     59.39,
-    59.21
+    59.28
   ],
   "chart_daily_times": [
     "12.18 18:45",
@@ -403,7 +403,7 @@
     60.47,
     60.31,
     60.22,
-    59.21
+    59.27
   ],
   "chart_weekly_times": [
     "12.12 19:00",
@@ -576,6 +576,15 @@
     "12.19 18:00"
   ],
   "recent_trades": [
+    {
+      "time": "2026-12-19T17:40:51.785526+00:00",
+      "side": "BUY",
+      "price": 59.3,
+      "size": 0.825632,
+      "usdt": 48.96,
+      "order_id": "11016007681873608",
+      "simulated": false
+    },
     {
       "time": "2026-12-19T17:25:26.792322+00:00",
       "side": "SELL",
