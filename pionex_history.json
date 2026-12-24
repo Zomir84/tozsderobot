@@ -308,5 +308,14 @@
     "reason": "TRAILING_STOP (0.36%)",
     "order_id": "11016007682775675",
     "simulated": false
+  },
+  {
+    "time": "2026-12-24T18:09:52.037102+00:00",
+    "side": "BUY",
+    "price": 61.01,
+    "size": 0.75922,
+    "usdt": 46.32,
+    "order_id": "11016007682780001",
+    "simulated": false
   }
 ]
