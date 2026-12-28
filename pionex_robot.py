@@ -32,14 +32,15 @@ ZERO_POSITION_CONFIRM_CYCLES = int(os.getenv("ZERO_POSITION_CONFIRM_CYCLES", "3"
 CYCLE_SECONDS = int(os.getenv("CYCLE_SECONDS", "45"))
 GIT_SYNC_SECONDS = int(os.getenv("GIT_SYNC_SECONDS", "120"))
 ALERT_COOLDOWN_SECONDS = int(os.getenv("ALERT_COOLDOWN_SECONDS", "600"))
-BUY_COOLDOWN_SECONDS = int(os.getenv("BUY_COOLDOWN_SECONDS", "900"))
+BUY_COOLDOWN_SECONDS = int(os.getenv("BUY_COOLDOWN_SECONDS", "14400"))
+STOP_LOSS_COOLDOWN_SECONDS = int(os.getenv("STOP_LOSS_COOLDOWN_SECONDS", "43200"))
 SELL_COOLDOWN_SECONDS = int(os.getenv("SELL_COOLDOWN_SECONDS", "900"))
 
 ADX_MIN = float(os.getenv("ADX_MIN", "20"))
 RSI_MAX = float(os.getenv("RSI_MAX", "70"))
-STOP_LOSS_PCT = float(os.getenv("STOP_LOSS_PCT", "4.5"))
-TRAILING_START_PCT = float(os.getenv("TRAILING_START_PCT", "2.5"))
-TRAILING_CALLBACK_PCT = float(os.getenv("TRAILING_CALLBACK_PCT", "2.0"))
+STOP_LOSS_PCT = float(os.getenv("STOP_LOSS_PCT", "3.0"))
+TRAILING_START_PCT = float(os.getenv("TRAILING_START_PCT", "3.0"))
+TRAILING_CALLBACK_PCT = float(os.getenv("TRAILING_CALLBACK_PCT", "1.5"))
 
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
@@ -214,10 +215,12 @@ def fetch_indicators_safe(runtime_state, previous_status, now_ts):
             trs = [max(highs[i]-lows[i], abs(highs[i]-closes[i-1]), abs(lows[i]-closes[i-1])) for i in range(1, len(closes))]
             atr_val = round(sum(trs[-14:]) / 14.0, 4)
         t4_ok = bool(fb.get('trend_4h_ok', False))
-        if len(closes) >= 120:
-            c4 = closes[::-4][::-1]
-            m10_4, m30_4 = _sma(c4, 10), _sma(c4, 30)
-            if m10_4 is not None and m30_4 is not None: t4_ok = bool(m10_4 > m30_4)
+        if len(closes) >= 126:
+            m40 = _sma(closes, 40)
+            m120 = _sma(closes, 120)
+            m120_prev = _sma(closes[:-6], 120)
+            if m40 is not None and m120 is not None and m120_prev is not None:
+                t4_ok = bool(m40 > m120 and closes[-1] > m120 and m120 >= m120_prev)
         d1c = runtime_state.get('_d1_cache')
         if isinstance(d1c, dict) and (now_ts - d1c.get('ts', 0)) < 300 and d1c.get('ok') is not None:
             t1d_ok = bool(d1c['ok'])
@@ -630,7 +633,10 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
     adx = indicators.get("adx")
     rsi = indicators.get("rsi")
 
-    buy_cooldown_ok = (now_ts - last_sell_ts) >= BUY_COOLDOWN_SECONDS
+    _last_reason = str(runtime_state.get("last_sell_reason") or "").upper()
+    _active_buy_cd = STOP_LOSS_COOLDOWN_SECONDS if "STOP_LOSS" in _last_reason else BUY_COOLDOWN_SECONDS
+    buy_cooldown_ok = (now_ts - last_sell_ts) >= _active_buy_cd
+    yf_price = indicators.get("yf_price")
 
     manual_buy_req = bool(runtime_state.get("manual_buy_requested"))
     auto_buy_ok = (
@@ -640,9 +646,11 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         and ma30 is not None
         and adx is not None
         and rsi is not None
+        and yf_price is not None
         and float(ma10) > float(ma30)
-        and float(adx) >= ADX_MIN
-        and float(rsi) <= RSI_MAX
+        and float(yf_price) >= float(ma10)
+        and float(adx) >= max(float(ADX_MIN), 25.0)
+        and 45.0 <= float(rsi) <= min(float(RSI_MAX), 68.0)
         and bool(indicators.get("trend_4h_ok"))
     )
     if price > 0 and free_usdt >= MIN_ORDER_USDT and (manual_buy_req or (not has_position and auto_buy_ok)):
@@ -701,7 +709,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
                 print(f"[TRADE] BUY hiba: {exc}")
                 send_throttled_telegram(runtime_state, "trade_buy_err", f"BUY hiba: {exc}", now_ts)
 
-    elif has_position and price > 0 and entry_price and (sell_cooldown_ok or runtime_state.get("manual_sell_requested")):
+    elif has_position and price > 0 and entry_price:
         ep = float(entry_price)
         cur_high = max(float(highest_price or ep), price)
         highest_price = round(cur_high, 4)
@@ -715,10 +723,10 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         )
         if trailing_active:
             _atr_val = indicators.get("atr")
-            _cb = max(0.006, min(0.04, (float(_atr_val) / price) * 2.5)) if (_atr_val and price > 0) else (TRAILING_CALLBACK_PCT / 100.0)
+            _cb = max(0.012, min(0.035, (float(_atr_val) / price) * 2.2)) if (_atr_val and price > 0) else (TRAILING_CALLBACK_PCT / 100.0)
             _ct = round(cur_high * (1.0 - _cb), 4)
             _pt = runtime_state.get("trailing_stop_px")
-            _be = round(ep * 1.002, 4)
+            _be = round(ep * 1.004, 4)
             trailing_stop_px = round(max(float(_pt), _ct, _be), 4) if _pt else round(max(_ct, _be), 4)
         else:
             trailing_stop_px = None
@@ -729,14 +737,14 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
         sell_reason = None
         if price <= sl_px:
             sell_reason = f"STOP_LOSS ({cur_profit_pct:.2f}%)"
-        elif trailing_active and trailing_stop_px is not None and price <= trailing_stop_px:
+        elif trailing_active and trailing_stop_px is not None and price <= trailing_stop_px and sell_cooldown_ok:
             sell_reason = f"TRAILING_STOP ({cur_profit_pct:.2f}%)"
 
         if runtime_state.get("manual_sell_requested"):
             sell_reason = f"MANUAL_SELL ({cur_profit_pct:.2f}%)"
         if sell_reason:
             raw_target_qty = (
-                min(float(entry_size or free_crypto), free_crypto)
+                float(free_crypto)
                 if free_crypto > 0
                 else float(entry_size or 0.0)
             )
@@ -771,6 +779,7 @@ def evaluate_and_execute_cycle(runtime_state, previous_status, now_dt, now_ts):
                     runtime_state["entry_time"] = None
                     runtime_state["last_sell_ts"] = now_ts
                     runtime_state["last_sold_crypto"] = round(free_crypto, 6)
+                    runtime_state["last_sell_reason"] = str(sell_reason)
 
                     trade_rec = {
                         "time": now_dt.isoformat(),
