@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grid Bot">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<title>Pionex SOL Grid Dashboard</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --card: #111827;
+    --card-inner: #0c1220;
+    --border: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,.16);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,.16);
+    --blue: #38bdf8;
+    --blue-bg: rgba(56,189,248,.16);
+    --amber: #f59e0b;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding: 14px 12px calc(86px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.22);
+  }
+  .row-between { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .hero-val { font-size: 36px; font-weight: 800; letter-spacing: -.5px; line-height: 1.1; }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .btn {
+    background: #172033;
+    color: var(--text);
+    border: 1px solid #2b3a55;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.active { background: #163056; border-color: #2f6db8; color: #93c5fd; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+  .pill.pos { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,.3); }
+  .pill.neg { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,.3); }
+  .pill.neutral { background: rgba(148,163,184,.14); color: #cbd5e1; border: 1px solid #334155; }
+  .meta-right { text-align: right; font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.35; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .mini-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .mini-val { font-size: 24px; font-weight: 800; margin-top: 4px; letter-spacing: -.3px; }
+  .pnl-box { background: var(--card-inner); border: 1px solid #192338; border-radius: 12px; padding: 12px; }
+  .pnl-num { font-size: 19px; font-weight: 800; margin-top: 4px; }
+  .pos-t { color: var(--green); }
+  .neg-t { color: var(--red); }
+  .amber-t { color: var(--amber); }
+  .blue-t { color: var(--blue); }
+  .card-title { font-size: 15px; font-weight: 700; }
+  .tf-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .tf-group { display: flex; gap: 6px; }
+  .tf-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tf-btn.active { background: #142b4e; border-color: #2563eb; color: #93c5fd; }
+  .chart-wrap {
+    position: relative;
+    background: var(--card-inner);
+    border: 1px solid #1a243a;
+    border-radius: 12px;
+    padding: 8px 6px 4px;
+    touch-action: pan-y;
+  }
+  svg.chart { width: 100%; height: 245px; display: block; overflow: visible; }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    display: none;
+    background: rgba(15,23,42,.95);
+    border: 1px solid #334155;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    z-index: 10;
+    white-space: nowrap;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px; font-size: 11.5px; color: #cbd5e1; }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-line { width: 12px; height: 2.5px; border-radius: 2px; display: inline-block; }
+  .leg-sq { width: 9px; height: 9px; border-radius: 2px; border: 1.5px solid #fff; display: inline-block; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+  .chip {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip.buy { border-color: rgba(34,197,94,.4); }
+  .chip.sell { border-color: rgba(56,189,248,.4); }
+  .chip.pivot { border-color: #334155; color: var(--muted); }
+  .warn-banner {
+    background: rgba(245,158,11,.12);
+    border: 1px solid rgba(245,158,11,.35);
+    color: #fcd34d;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    display: none;
+  }
+  .tab-panel { display: none; flex-direction: column; gap: 12px; }
+  .tab-panel.active { display: flex; }
+  .bottom-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(11,16,30,.96);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    z-index: 30;
+  }
+  .nav-inner { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 6px;
+    border-radius: 11px;
+    cursor: pointer;
+  }
+  .nav-btn.active { background: #142848; color: #60a5fa; }
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 8px 6px; border-bottom: 1px solid #162033; white-space: nowrap; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .b-buy { background: var(--green-bg); color: var(--green); }
+  .b-sell { background: var(--blue-bg); color: var(--blue); }
+  .b-sell-r { background: var(--red-bg); color: var(--red); }
+  .b-piv { background: #1e293b; color: #94a3b8; }
+  .b-tag { background: #1e293b; color: #cbd5e1; }
+  .gauge-bar {
+    position: relative;
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #22c55e 0%, #334155 50%, #38bdf8 100%);
+    margin: 18px 0 8px;
+  }
+  .gauge-pin {
+    position: absolute;
+    top: -5px;
+    width: 6px;
+    height: 24px;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 0 10px rgba(255,255,255,.8);
+    transform: translateX(-50%);
+  }
+  .ladder { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .lad-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .lad-row.now { border-color: #22c55e; background: rgba(34,197,94,.08); }
+  .lad-row.sl-soft { border-color: rgba(245,158,11,.45); }
+  .lad-row.sl-hard { border-color: rgba(239,68,68,.5); }
+  .lad-row.tr-up { border-color: rgba(167,139,250,.45); }
+  .sim-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field input {
+    width: 100%;
+    background: var(--card-inner);
+    border: 1px solid #2b3a55;
+    border-radius: 10px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  @media (max-width: 520px) {
+    .grid-2, .sim-grid { grid-template-columns: 1fr; }
+    .hero-val { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="warnBox" class="warn-banner"></div>
+
+  <section id="tab-overview" class="tab-panel active">
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <div id="heroEquity" class="hero-val">$--</div>
+          <div id="heroSub" class="sub">Betöltés...</div>
+        </div>
+        <button id="refreshBtn" class="btn">Frissítés</button>
+      </div>
+      <div class="row-between" style="align-items:center;">
+        <div id="heroPill" class="pill neutral">Grid PnL: $+0.00 • 0 kör</div>
+        <div id="heroMeta" class="meta-right">--:--:-- • --</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="mini-label" id="priceLabel">SOL ár</div>
+        <div id="solPrice" class="mini-val">$--</div>
+        <div id="rangeSub" class="sub">Sáv: --</div>
+      </div>
+      <div class="card">
+        <div class="mini-label" id="balLabel">Szabad / Zárolt</div>
+        <div id="freeUsdt" class="mini-val">$--</div>
+        <div id="freeSol" class="sub">-- SOL</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="align-items:center;">
+        <div class="card-title">Nyereség (realizált PnL)</div>
+        <div id="pnlDate" class="mini-label">Nap: --</div>
+      </div>
+      <div class="grid-3">
+        <div class="pnl-box"><div class="mini-label">Napi</div><div id="pnlDay" class="pnl-num">$0.00</div></div>
+        <div class="pnl-box"><div class="mini-label">Heti</div><div id="pnlWeek" class="pnl-num">$0.00</div></div>
+        <div class="pnl-box"><div class="mini-label">Havi</div><div id="pnlMonth" class="pnl-num">$0.00</div></div>
+      </div>
+      <div id="pnlNote" class="sub" style="margin-top:8px;font-size:11.5px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="align-items:center;">
+        <div class="card-title" id="chartTitle">SOL árfolyam és rácsszintek</div>
+        <div id="chartPriceChange" style="font-size:14px;font-weight:700;">--</div>
+      </div>
+      <div class="tf-row">
+        <div class="tf-group">
+          <button class="tf-btn active" data-tf="24h">Napi (24ó)</button>
+          <button class="tf-btn" data-tf="7d">Heti (7n)</button>
+          <button class="tf-btn" data-tf="live">Élő</button>
+        </div>
+        <button id="toggleSlBtn" class="btn active" style="padding:5px 10px;font-size:12px;">SL vonalak: BE</button>
+      </div>
+      <div class="chart-wrap">
+        <svg id="mainChart" class="chart" viewBox="0 0 660 245" preserveAspectRatio="none"></svg>
+        <div id="chartTooltip" class="tooltip"></div>
+      </div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-line" style="background:#22c55e;"></span>Árfolyam</span>
+        <span class="leg-item"><span class="leg-line" style="background:#22c55e;"></span>BUY rács</span>
+        <span class="leg-item"><span class="leg-line" style="background:#38bdf8;"></span>SELL rács</span>
+        <span class="leg-item"><span class="leg-line" style="background:#f59e0b;"></span>Soft SL (-3%, 4ó)</span>
+        <span class="leg-item"><span class="leg-line" style="background:#ef4444;"></span>Hard SL (-9%)</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#22c55e;"></span>Vétel (BUY)</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#ef4444;"></span>Eladás (SELL)</span>
+      </div>
+      <div id="chartFooter" class="sub" style="margin-top:8px;">--</div>
+      <div id="levelChips" class="chips"></div>
+    </div>
+  </section>
+
+  <section id="tab-charts" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Sáv pozíció (Lower → Upper)</div>
+      <div id="gaugeText" class="sub">--</div>
+      <div class="gauge-bar"><div id="gaugePin" class="gauge-pin" style="left:50%;"></div></div>
+      <div class="row-between" style="font-size:12px;color:var(--muted);">
+        <span id="gaugeLow">--</span>
+        <span id="gaugeMid">--</span>
+        <span id="gaugeHigh">--</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Rácslétra és védelmi szintek</div>
+      <div class="sub">Fentről lefelé: Trailing Up, aktív eladási és vételi szintek, Dual SL</div>
+      <div id="ladderList" class="ladder"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Bot statisztika</div>
+      <div class="grid-3">
+        <div class="pnl-box"><div class="mini-label">Körök (V/E)</div><div id="stTrips" class="pnl-num">--</div></div>
+        <div class="pnl-box"><div class="mini-label">Fizetett díj</div><div id="stFees" class="pnl-num">--</div></div>
+        <div class="pnl-box"><div class="mini-label">Újracentrálás</div><div id="stRc" class="pnl-num">--</div></div>
+      </div>
+      <div id="stCreated" class="sub" style="margin-top:10px;">--</div>
+    </div>
+  </section>
+
+  <section id="tab-trades" class="tab-panel">
+    <div class="card">
+      <div class="row-between" style="align-items:center;">
+        <div class="card-title">Nyitott rács megbízások</div>
+        <span id="openCountBadge" class="badge b-tag">0 db</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Szint</th><th>Irány</th><th>Ár</th><th>Menny.</th><th>Érték</th><th>Állapot</th></tr></thead>
+          <tbody id="openOrdersBody"><tr><td colspan="6" style="color:var(--muted);">Nincs adat</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row-between" style="align-items:center;">
+        <div class="card-title">Teljesült kötések</div>
+        <span id="closedCountBadge" class="badge b-tag">0 db</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Idő</th><th>Címke</th><th>Irány</th><th>Ár</th><th>Menny.</th><th>Díj</th></tr></thead>
+          <tbody id="closedOrdersBody"><tr><td colspan="6" style="color:var(--muted);">Nincs adat</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-sim" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Spot Grid kalkulátor (VIP 0: 0,05% / oldal)</div>
+      <div class="sub">Teljesen helyben számol — kipróbálhatsz más tőkét, sávot vagy rácsszámot.</div>
+      <div class="sim-grid">
+        <div class="field"><label>Tőke (USDT)</label><input id="simCap" type="number" step="1" value="47.54"></div>
+        <div class="field"><label>Rácsok száma (2–20)</label><input id="simGrids" type="number" min="2" max="20" step="1" value="4"></div>
+        <div class="field"><label>Alsó ár (Lower $)</label><input id="simLow" type="number" step="0.1" value="55.36"></div>
+        <div class="field"><label>Felső ár (Upper $)</label><input id="simHigh" type="number" step="0.1" value="62.68"></div>
+        <div class="field"><label>Soft SL % (Lower alatt)</label><input id="simSoft" type="number" step="0.5" value="3.0"></div>
+        <div class="field"><label>Hard SL % (Lower alatt)</label><input id="simHard" type="number" step="0.5" value="9.0"></div>
+      </div>
+      <div id="simOut" style="margin-top:14px;"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="overview">Áttekintés</button>
+    <button class="nav-btn" data-tab="charts">Diagramok</button>
+    <button class="nav-btn" data-tab="trades">Kötések</button>
+    <button class="nav-btn" data-tab="sim">Szimulátor</button>
+  </div>
+</nav>
+
+<script>
+let currentTf = "24h";
+let showSl = true;
+let lastData = null;
+let simInitialized = false;
+const TF_LABELS = { "24h": "24 óra", "7d": "7 nap", "live": "5 óra (Élő)" };
+
+const $ = (id) => document.getElementById(id);
+const fmtMoney = (v, dec = 2) => (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(dec);
+const fmtSigned = (v, dec = 2) => (v > 0 ? "+$" : (v < 0 ? "-$" : "$")) + Math.abs(v).toFixed(dec);
+
+function bucketPnl(events) {
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const weekAgo = now.getTime() - 7 * 86400000;
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  let day = 0, week = 0, month = 0;
+  for (const e of (events || [])) {
+    if (e.ts >= startOfToday) day += e.pnl;
+    if (e.ts >= weekAgo) week += e.pnl;
+    if (e.ts >= startOfMonth) month += e.pnl;
+  }
+  return { day, week, month, dateStr: now.toISOString().slice(0, 10) };
+}
+
+function setSignedColor(el, val) {
+  el.classList.remove("pos-t", "neg-t");
+  if (val > 0.0001) el.classList.add("pos-t");
+  else if (val < -0.0001) el.classList.add("neg-t");
+}
+
+function formatAxisTime(ts, tf) {
+  const d = new Date(ts);
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mi = String(d.getMinutes()).padStart(2, "0");
+  return tf === "live" ? `${hh}:${mi}` : `${mm}.${dd} ${hh}:${mi}`;
+}
+
+function drawChart(data) {
+  const svg = $("mainChart");
+  const tip = $("chartTooltip");
+  const bars = (data.bars_map && data.bars_map[currentTf]) || [];
+  if (!bars.length) {
+    svg.innerHTML = `<text x="330" y="125" fill="#94a3b8" text-anchor="middle" font-size="13">Nincs árfolyam adat</text>`;
+    return;
+  }
+  const W = 660, H = 245;
+  const padL = 10, padR = 60, padT = 16, padB = 26;
+  const cw = W - padL - padR, ch = H - padT - padB;
+
+  const prices = bars.map(b => b[1]);
+  let yMin = Math.min(...prices), yMax = Math.max(...prices);
+  const g = data.grid;
+  if (g) {
+    for (const o of (data.open_orders || [])) {
+      yMin = Math.min(yMin, o.price);
+      yMax = Math.max(yMax, o.price);
+    }
+    if (showSl && g.soft_sl_px > 0) yMin = Math.min(yMin, g.soft_sl_px);
+    if (showSl && g.hard_sl_px > 0) yMin = Math.min(yMin, g.hard_sl_px);
+  }
+  const padY = Math.max((yMax - yMin) * 0.08, 0.25);
+  yMin -= padY; yMax += padY;
+
+  const x0 = bars[0][0], x1 = bars[bars.length - 1][0];
+  const xScale = (t) => padL + ((t - x0) / Math.max(1, x1 - x0)) * cw;
+  const yScale = (p) => padT + (1 - (p - yMin) / Math.max(0.0001, yMax - yMin)) * ch;
+
+  let html = `<defs><linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#22c55e" stop-opacity="0.24"/>
+    <stop offset="100%" stop-color="#22c55e" stop-opacity="0.01"/>
+  </linearGradient></defs>`;
+
+  for (let i = 0; i <= 4; i++) {
+    const val = yMin + ((yMax - yMin) * i) / 4;
+    const y = yScale(val);
+    html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1a243a" stroke-width="1"/>`;
+    html += `<text x="${W - padR + 6}" y="${(y + 4).toFixed(1)}" fill="#94a3b8" font-size="10.5">$${val.toFixed(2)}</text>`;
+  }
+
+  if (g) {
+    for (const o of (data.open_orders || [])) {
+      const y = yScale(o.price);
+      const col = o.side === "BUY" ? "#22c55e" : "#38bdf8";
+      html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="1.25" stroke-dasharray="4 4" opacity="0.85"/>`;
+    }
+    if (showSl && g.soft_sl_px > 0) {
+      const y = yScale(g.soft_sl_px);
+      html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 4" opacity="0.9"/>`;
+    }
+    if (showSl && g.hard_sl_px > 0) {
+      const y = yScale(g.hard_sl_px);
+      html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#ef4444" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.9"/>`;
+    }
+  }
+
+  const pts = bars.map(b => `${xScale(b[0]).toFixed(1)},${yScale(b[1]).toFixed(1)}`).join(" ");
+  const lastX = xScale(bars[bars.length - 1][0]).toFixed(1);
+  const baseLine = (padT + ch).toFixed(1);
+  html += `<polygon points="${padL},${baseLine} ${pts} ${lastX},${baseLine}" fill="url(#areaG)"/>`;
+  html += `<polyline points="${pts}" fill="none" stroke="#22c55e" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>`;
+  html += `<circle cx="${lastX}" cy="${yScale(bars[bars.length - 1][1]).toFixed(1)}" r="3.6" fill="#22c55e" stroke="#fff" stroke-width="1.2"/>`;
+
+  for (const t of (data.closed_orders || [])) {
+    if (t.tag !== "GRID" || t.ts < x0 || t.ts > x1) continue;
+    const mx = xScale(t.ts), my = yScale(t.price);
+    const col = t.side === "BUY" ? "#22c55e" : "#ef4444";
+    html += `<rect x="${(mx - 4.5).toFixed(1)}" y="${(my - 4.5).toFixed(1)}" width="9" height="9" rx="2" fill="${col}" stroke="#fff" stroke-width="1.3"/>`;
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const idx = Math.min(bars.length - 1, Math.round((i / 3) * (bars.length - 1)));
+    const tx = xScale(bars[idx][0]);
+    const anchor = i === 0 ? "start" : (i === 3 ? "end" : "middle");
+    html += `<text x="${tx.toFixed(1)}" y="${H - 7}" fill="#94a3b8" font-size="10.2" text-anchor="${anchor}">${formatAxisTime(bars[idx][0], currentTf)}</text>`;
+  }
+
+  svg.innerHTML = html;
+
+  const showTip = (clientX) => {
+    const rect = svg.getBoundingClientRect();
+    const rx = ((clientX - rect.left) / rect.width) * W;
+    const frac = Math.max(0, Math.min(1, (rx - padL) / cw));
+    const idx = Math.min(bars.length - 1, Math.round(frac * (bars.length - 1)));
+    const b = bars[idx];
+    tip.style.display = "block";
+    tip.innerHTML = `<strong>$${b[1].toFixed(2)}</strong><br>${formatAxisTime(b[0], currentTf)}`;
+    const leftPct = ((clientX - rect.left) / rect.width) * 100;
+    tip.style.left = Math.max(2, Math.min(72, leftPct > 68 ? leftPct - 24 : leftPct + 3)) + "%";
+    tip.style.top = "12px";
+  };
+  svg.onmousemove = (ev) => showTip(ev.clientX);
+  svg.ontouchmove = (ev) => { if (ev.touches[0]) showTip(ev.touches[0].clientX); };
+  svg.onmouseleave = () => { tip.style.display = "none"; };
+  svg.ontouchend = () => { tip.style.display = "none"; };
+
+  const pMin = Math.min(...prices), pMax = Math.max(...prices);
+  $("chartFooter").textContent = `${TF_LABELS[currentTf] || currentTf} • Min: $${pMin.toFixed(2)} • Max: $${pMax.toFixed(2)}`;
+}
+
+function render(data) {
+  lastData = data;
+  const b = data.balances, g = data.grid, tk = data.ticker;
+  const ageMin = Math.max(0, Math.round((Date.now() - data.server_ts) / 60000));
+  const warns = [...(data.warnings || [])];
+  if (ageMin >= 20) warns.push(`Utolsó szinkronizáció: ${ageMin} perce — ellenőrizd a PC-n a start_grid_sync.bat ablakát.`);
+
+  if (warns.length) {
+    $("warnBox").style.display = "block";
+    $("warnBox").textContent = warns.join(" | ");
+  } else {
+    $("warnBox").style.display = "none";
+  }
+
+  $("heroEquity").textContent = b.available ? fmtMoney(b.equity) : "$--";
+  $("heroSub").textContent = b.available
+    ? `${b.base_total.toFixed(4)} ${data.base} + $${b.quote_total.toFixed(2)} ${data.quote}${data.live ? "" : " (PAPÍR)"}`
+    : "Nincs egyenlegadat";
+
+  const rpnl = g ? g.realized_pnl : 0;
+  const trips = g ? g.round_trips : 0;
+  const pill = $("heroPill");
+  pill.className = "pill " + (rpnl > 0 ? "pos" : (rpnl < 0 ? "neg" : "neutral"));
+  pill.textContent = `Grid PnL: ${fmtSigned(rpnl)} • ${trips} kör`;
+
+  const tsStr = new Date(data.server_ts).toLocaleTimeString("hu-HU", { hour12: false });
+  let slStatus = "SL: --";
+  if (g) {
+    if (g.stopped_reason) slStatus = `LEÁLLT (${g.stopped_reason})`;
+    else if (g.soft_sl_rem_min !== null) slStatus = `SOFT-SL: ${g.soft_sl_rem_min}p`;
+    else slStatus = "DUAL SL: OK";
+  }
+  const ageTxt = ageMin === 0 ? "most" : `${ageMin}p`;
+  $("heroMeta").innerHTML = `${tsStr} (${ageTxt})<br>${data.live ? "ÉLES" : "PAPÍR"} • ${slStatus}`;
+  $("heroMeta").className = ageMin >= 20 ? "meta-right amber-t" : "meta-right";
+
+  $("priceLabel").textContent = `${data.base} ár`;
+  $("solPrice").textContent = tk.price > 0 ? fmtMoney(tk.price) : "$--";
+  $("rangeSub").textContent = g ? `Sáv: $${g.lower.toFixed(2)} – $${g.upper.toFixed(2)} (${g.step_pct.toFixed(2)}%)` : "Nincs aktív grid_state.json";
+
+  $("balLabel").textContent = `Szabad / Zárolt ${data.quote} • ${data.base}`;
+  $("freeUsdt").textContent = b.available ? fmtMoney(b.quote_free) : "$--";
+  $("freeSol").textContent = b.available
+    ? `${b.base_free.toFixed(4)} ${data.base} szabad | Zárolt: $${b.quote_frozen.toFixed(2)} + ${b.base_frozen.toFixed(2)} ${data.base}`
+    : "--";
+
+  const p = bucketPnl(data.pnl_events);
+  $("pnlDate").textContent = `Nap: ${p.dateStr}`;
+  $("pnlDay").textContent = fmtSigned(p.day); setSignedColor($("pnlDay"), p.day);
+  $("pnlWeek").textContent = fmtSigned(p.week); setSignedColor($("pnlWeek"), p.week);
+  $("pnlMonth").textContent = fmtSigned(p.month); setSignedColor($("pnlMonth"), p.month);
+  $("pnlNote").textContent = data.has_estimated_pnl
+    ? "* Kezdeti eladásnál a bekerülési ár a rácslépésköz alapján becsült; a pontos érték a fenti Grid PnL."
+    : (g ? `Bot által könyvelt összes díj: $${g.fees_paid.toFixed(4)} • Összes kör: ${g.round_trips}` : "");
+
+  $("chartTitle").textContent = `${data.base} árfolyam és rácsszintek`;
+  const chEl = $("chartPriceChange");
+  chEl.textContent = `${fmtMoney(tk.price)} (${tk.pct_24h >= 0 ? "+" : ""}${tk.pct_24h.toFixed(2)}%)`;
+  chEl.className = tk.pct_24h >= 0 ? "pos-t" : "neg-t";
+  drawChart(data);
+
+  $("levelChips").innerHTML = (data.ladder || []).map(l => {
+    const cls = l.role === "BUY" ? "buy" : (l.role === "SELL" ? "sell" : "pivot");
+    const tag = l.role === "BUY" ? `<span class="pos-t">BUY</span>` : (l.role === "SELL" ? `<span class="blue-t">SELL</span>` : `PIVOT`);
+    return `<span class="chip ${cls}">#${l.idx} ${tag} $${l.price.toFixed(2)}</span>`;
+  }).join("");
+
+  if (g && g.upper > g.lower) {
+    const pct = Math.max(0, Math.min(100, ((tk.price - g.lower) / (g.upper - g.lower)) * 100));
+    $("gaugePin").style.left = `${pct.toFixed(1)}%`;
+    $("gaugeText").textContent = `Aktuális ár: $${tk.price.toFixed(2)} — a sáv ${pct.toFixed(1)}%-án áll`;
+    $("gaugeLow").textContent = `Lower: $${g.lower.toFixed(2)}`;
+    $("gaugeMid").textContent = `Közép: $${((g.lower + g.upper) / 2).toFixed(2)}`;
+    $("gaugeHigh").textContent = `Upper: $${g.upper.toFixed(2)}`;
+
+    const rows = [];
+    rows.push(`<div class="lad-row tr-up"><span style="color:var(--purple);font-weight:700;">TRAILING UP (+2%)</span><span>$${g.trailing_up_px.toFixed(2)}</span></div>`);
+    const desc = [...(data.ladder || [])].sort((a, z) => z.price - a.price);
+    let insertedNow = false;
+    for (const l of desc) {
+      if (!insertedNow && tk.price >= l.price) {
+        rows.push(`<div class="lad-row now"><span class="pos-t" style="font-weight:800;">● MOSTANI ÁR</span><strong>$${tk.price.toFixed(2)}</strong></div>`);
+        insertedNow = true;
+      }
+      const bCls = l.role === "BUY" ? "b-buy" : (l.role === "SELL" ? "b-sell" : "b-piv");
+      rows.push(`<div class="lad-row"><span><span class="badge ${bCls}">${l.role} #${l.idx}</span> &nbsp;${l.qty} ${data.base}</span><strong>$${l.price.toFixed(2)}</strong></div>`);
+    }
+    if (!insertedNow) rows.push(`<div class="lad-row now"><span class="pos-t" style="font-weight:800;">● MOSTANI ÁR</span><strong>$${tk.price.toFixed(2)}</strong></div>`);
+    rows.push(`<div class="lad-row sl-soft"><span class="amber-t" style="font-weight:700;">SOFT SL (-3%, 4ó)</span><span>$${g.soft_sl_px.toFixed(2)}</span></div>`);
+    rows.push(`<div class="lad-row sl-hard"><span class="neg-t" style="font-weight:700;">HARD SL (-9%, azonnali)</span><span>$${g.hard_sl_px.toFixed(2)}</span></div>`);
+    $("ladderList").innerHTML = rows.join("");
+
+    $("stTrips").textContent = `${g.round_trips} (${g.buys}V)`;
+    $("stFees").textContent = `$${g.fees_paid.toFixed(3)}`;
+    $("stRc").textContent = `${g.recenters}×`;
+    $("stCreated").textContent = `Indítva: ${g.created_at || "-"} UTC • Függő újraküldés: ${g.pending_count}`;
+  }
+
+  const oo = data.open_orders || [];
+  $("openCountBadge").textContent = `${oo.length} db`;
+  $("openOrdersBody").innerHTML = oo.length
+    ? oo.map(o => `<tr>
+        <td>#${o.idx}</td>
+        <td><span class="badge ${o.side === "BUY" ? "b-buy" : "b-sell"}">${o.side}</span></td>
+        <td>$${o.price.toFixed(2)}</td>
+        <td>${o.qty}</td>
+        <td>$${o.usdt.toFixed(2)}</td>
+        <td><span class="badge b-tag">NYITOTT</span></td>
+      </tr>`).join("")
+    : `<tr><td colspan="6" style="color:var(--muted);">Nincs nyitott megbízás</td></tr>`;
+
+  const co = data.closed_orders || [];
+  $("closedCountBadge").textContent = `${co.length} db`;
+  $("closedOrdersBody").innerHTML = co.length
+    ? co.slice(0, 60).map(t => `<tr>
+        <td>${new Date(t.ts).toLocaleString("hu-HU", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" })}</td>
+        <td><span class="badge b-tag">${t.tag}</span></td>
+        <td><span class="badge ${t.side === "BUY" ? "b-buy" : "b-sell-r"}">${t.side}</span></td>
+        <td>$${t.price.toFixed(2)}</td>
+        <td>${t.qty}</td>
+        <td>${t.fee.toFixed(5)} ${t.fee_coin}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="6" style="color:var(--muted);">Nincs teljesült kötés</td></tr>`;
+
+  if (!simInitialized && g && b.available) {
+    $("simCap").value = b.equity.toFixed(2);
+    $("simGrids").value = g.grids;
+    $("simLow").value = g.lower.toFixed(2);
+    $("simHigh").value = g.upper.toFixed(2);
+    simInitialized = true;
+    calcSim();
+  }
+}
+
+function calcSim() {
+  const cap = parseFloat($("simCap").value) || 0;
+  const grids = Math.max(2, Math.min(20, parseInt($("simGrids").value) || 4));
+  const lo = parseFloat($("simLow").value) || 0;
+  const hi = parseFloat($("simHigh").value) || 0;
+  const softPct = parseFloat($("simSoft").value) || 0;
+  const hardPct = parseFloat($("simHard").value) || 0;
+  const out = $("simOut");
+  if (cap <= 0 || lo <= 0 || hi <= lo) {
+    out.innerHTML = `<div class="sub neg-t">Adj meg érvényes tőkét és alsó &lt; felső sávot!</div>`;
+    return;
+  }
+  const fee = 0.0005;
+  const ratio = Math.pow(hi / lo, 1 / grids);
+  const stepPct = (ratio - 1) * 100;
+  const netStepPct = stepPct - 0.10;
+  const livePx = lastData && lastData.ticker ? lastData.ticker.price : 0;
+  const p0 = (livePx > lo && livePx < hi) ? livePx : Math.sqrt(lo * hi);
+  const levels = Array.from({ length: grids + 1 }, (_, i) => lo * Math.pow(ratio, i));
+  let emptyIdx = 0, bestD = Infinity;
+  levels.forEach((lv, i) => { const d = Math.abs(lv - p0); if (d < bestD) { bestD = d; emptyIdx = i; } });
+  emptyIdx = Math.max(1, Math.min(grids - 1, emptyIdx));
+  const buySum = levels.slice(0, emptyIdx).reduce((a, x) => a + x, 0);
+  const sellCnt = grids - emptyIdx;
+  const unitCost = (buySum + sellCnt * p0) * (1 + fee);
+  const qty = Math.floor(((cap * 0.97) / unitCost) * 100 + 1e-9) / 100;
+  const minAmt = levels[0] * qty;
+  const valid = qty >= 0.01 && minAmt >= 10.0;
+  const profitBot = (levels[1] - levels[0]) * qty - (levels[1] + levels[0]) * qty * fee;
+  const profitTop = (levels[grids] - levels[grids - 1]) * qty - (levels[grids] + levels[grids - 1]) * qty * fee;
+  const needUsdt = buySum * qty * (1 + fee);
+  const needSol = sellCnt * qty;
+  const spent = (buySum * qty + sellCnt * qty * p0) * (1 + fee);
+  const leftUsdt = Math.max(0, cap - spent);
+  const softPx = lo * (1 - softPct / 100);
+  const hardPx = lo * (1 - hardPct / 100);
+  const pnlSoft = (leftUsdt + grids * qty * softPx * (1 - fee)) - cap;
+  const pnlHard = (leftUsdt + grids * qty * hardPx * (1 - fee)) - cap;
+
+  out.innerHTML = `
+    <div class="pill ${valid ? "pos" : "neg"}" style="margin-top:0;">
+      ${valid ? "Pionex SOL_USDT szabály OK" : "FIGYELEM: kevés a tőke ($10.00 minAmount alatt!)"}
+    </div>
+    <div class="grid-3">
+      <div class="pnl-box"><div class="mini-label">Lépésköz (nettó)</div><div class="pnl-num">${stepPct.toFixed(2)}% <span style="font-size:12px;color:var(--muted);">(${netStepPct.toFixed(2)}%)</span></div></div>
+      <div class="pnl-box"><div class="mini-label">Menny. / rács</div><div class="pnl-num">${qty.toFixed(2)} SOL</div><div class="sub">Min: $${minAmt.toFixed(2)}</div></div>
+      <div class="pnl-box"><div class="mini-label">Profit / kör</div><div class="pnl-num pos-t">$${profitBot.toFixed(2)}–$${profitTop.toFixed(2)}</div></div>
+    </div>
+    <div class="grid-2" style="margin-top:10px;">
+      <div class="pnl-box">
+        <div class="mini-label">Szükséges induló arány (p0=$${p0.toFixed(2)})</div>
+        <div style="font-weight:700;margin-top:5px;">$${needUsdt.toFixed(2)} USDT + ${needSol.toFixed(2)} SOL</div>
+        <div class="sub">Szabad tartalék: ~$${leftUsdt.toFixed(2)} USDT</div>
+      </div>
+      <div class="pnl-box">
+        <div class="mini-label">Max. Dual SL veszteség (0 kör, csúszás nélkül)</div>
+        <div style="font-weight:700;margin-top:5px;">Soft ($${softPx.toFixed(2)}): <span class="neg-t">${fmtSigned(pnlSoft)}</span></div>
+        <div style="font-weight:700;">Hard ($${hardPx.toFixed(2)}): <span class="neg-t">${fmtSigned(pnlHard)}</span></div>
+      </div>
+    </div>`;
+}
+
+async function fetchData() {
+  try {
+    const r = await fetch(`./grid_status.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    render(data);
+  } catch (err) {
+    $("warnBox").style.display = "block";
+    $("warnBox").textContent = "Adatbetöltési hiba (grid_status.json még nem készült el vagy épül a Pages): " + err;
+  }
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    $("tab-" + btn.dataset.tab).classList.add("active");
+  };
+});
+
+document.querySelectorAll(".tf-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTf = btn.dataset.tf;
+    if (lastData) drawChart(lastData);
+  };
+});
+
+$("toggleSlBtn").onclick = () => {
+  showSl = !showSl;
+  $("toggleSlBtn").classList.toggle("active", showSl);
+  $("toggleSlBtn").textContent = showSl ? "SL vonalak: BE" : "SL vonalak: KI";
+  if (lastData) drawChart(lastData);
+};
+
+$("refreshBtn").onclick = fetchData;
+["simCap", "simGrids", "simLow", "simHigh", "simSoft", "simHard"].forEach(id => $(id).addEventListener("input", calcSim));
+
+fetchData();
+calcSim();
+setInterval(fetchData, 60000);
+</script>
+</body>
+</html>
