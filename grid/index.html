@@ -400,18 +400,36 @@ const $ = (id) => document.getElementById(id);
 const fmtMoney = (v, dec = 2) => (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(dec);
 const fmtSigned = (v, dec = 2) => (v > 0 ? "+$" : (v < 0 ? "-$" : "$")) + Math.abs(v).toFixed(dec);
 
+const _HU_FMT = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Budapest",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false
+});
+function _huParts(ms) {
+  const p = {};
+  for (const x of _HU_FMT.formatToParts(new Date(ms))) p[x.type] = x.value;
+  const hh = p.hour === "24" ? "00" : p.hour;
+  return { y: p.year, m: p.month, d: p.day, hh, mm: p.minute, ss: p.second, ymd: `${p.year}-${p.month}-${p.day}` };
+}
+
 function bucketPnl(events) {
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const weekAgo = now.getTime() - 7 * 86400000;
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const nowMs = Date.now();
+  const today = _huParts(nowMs);
+  const ym = today.ymd.slice(0, 7);
+  const weekAgo = nowMs - 7 * 86400000;
   let day = 0, week = 0, month = 0;
   for (const e of (events || [])) {
-    if (e.ts >= startOfToday) day += e.pnl;
+    const ey = _huParts(e.ts).ymd;
+    if (ey === today.ymd) day += e.pnl;
     if (e.ts >= weekAgo) week += e.pnl;
-    if (e.ts >= startOfMonth) month += e.pnl;
+    if (ey.slice(0, 7) === ym) month += e.pnl;
   }
-  return { day, week, month, dateStr: now.toISOString().slice(0, 10) };
+  return { day, week, month, dateStr: today.ymd };
 }
 
 function setSignedColor(el, val) {
@@ -421,12 +439,8 @@ function setSignedColor(el, val) {
 }
 
 function formatAxisTime(ts, tf) {
-  const d = new Date(ts);
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mi = String(d.getMinutes()).padStart(2, "0");
-  return tf === "live" ? `${hh}:${mi}` : `${mm}.${dd} ${hh}:${mi}`;
+  const p = _huParts(ts);
+  return tf === "live" ? `${p.hh}:${p.mm}` : `${p.m}.${p.d} ${p.hh}:${p.mm}`;
 }
 
 function drawChart(data) {
@@ -556,7 +570,7 @@ function render(data) {
   pill.className = "pill " + (rpnl > 0 ? "pos" : (rpnl < 0 ? "neg" : "neutral"));
   pill.textContent = `Grid PnL: ${fmtSigned(rpnl)} • ${trips} kör`;
 
-  const tsStr = new Date(data.server_ts).toLocaleTimeString("hu-HU", { hour12: false });
+  const tsStr = new Date(data.server_ts).toLocaleTimeString("hu-HU", { timeZone: "Europe/Budapest", hour12: false });
   let slStatus = "SL: --";
   if (g) {
     if (g.stopped_reason) slStatus = `LEÁLLT (${g.stopped_reason})`;
@@ -646,7 +660,7 @@ function render(data) {
   $("closedCountBadge").textContent = `${co.length} db`;
   $("closedOrdersBody").innerHTML = co.length
     ? co.slice(0, 60).map(t => `<tr>
-        <td>${new Date(t.ts).toLocaleString("hu-HU", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" })}</td>
+        <td>${new Date(t.ts).toLocaleString("hu-HU", { timeZone: "Europe/Budapest", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" })}</td>
         <td><span class="badge b-tag">${t.tag}</span></td>
         <td><span class="badge ${t.side === "BUY" ? "b-buy" : "b-sell-r"}">${t.side}</span></td>
         <td>$${t.price.toFixed(2)}</td>
