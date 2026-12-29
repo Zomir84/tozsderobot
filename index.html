@@ -267,9 +267,9 @@
           <span class="leg-item"><i class="leg-sq" style="background:#22c55e;"></i>Vétel (BUY)</span>
           <span class="leg-item"><i class="leg-sq" style="background:#ef4444;"></i>Eladás (SELL)</span>
           <span class="leg-item"><i class="leg-dot" style="background:#60a5fa;"></i>Bekerülés</span>
-          <span class="leg-item"><i class="leg-dot" style="background:#fbbf24;"></i>Trailing start (+2.5%)</span>
+          <span class="leg-item"><i class="leg-dot" style="background:#fbbf24;"></i>Trailing start (+3.0%)</span>
           <span class="leg-item"><i class="leg-dot" style="background:#f97316;"></i>ATR Trailing</span>
-          <span class="leg-item"><i class="leg-dot" style="background:#ef4444;"></i>Stop-Loss (-4.5%)</span>
+          <span class="leg-item"><i class="leg-dot" style="background:#ef4444;"></i>Stop-Loss (-3.0%)</span>
         </div>
         <div id="overview-minmax" class="muted" style="margin-top: 10px;">Min: — • Max: —</div>
         <div id="indicators-line" class="muted" style="margin-top: 4px;">
@@ -331,6 +331,42 @@
   </nav>
 
   <script>
+const _HU_FMT = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Budapest",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false
+});
+function _toHuParts(val) {
+  if (val === null || val === undefined || val === "") return null;
+  let d;
+  if (typeof val === "number") {
+    d = new Date(val);
+  } else {
+    const s = String(val).trim();
+    if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) return null;
+    const norm = s.replace(" ", "T").replace(/(\.\d{3})\d+/, "$1").replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
+    d = new Date(norm);
+  }
+  if (Number.isNaN(d.getTime())) return null;
+  const parts = {};
+  for (const p of _HU_FMT.formatToParts(d)) parts[p.type] = p.value;
+  const hh = parts.hour === "24" ? "00" : parts.hour;
+  return {
+    y: parts.year,
+    m: parts.month,
+    d: parts.day,
+    hh,
+    mm: parts.minute,
+    ss: parts.second,
+    ymd: `${parts.year}-${parts.month}-${parts.day}`
+  };
+}
+
     const START_CAPITAL_USD = 55.0;
     const BOT_START_EQUITY_USD = 51.85;
     const FULL_CAPITAL_RATIO = 0.99;
@@ -358,7 +394,7 @@
       if (!isoStr) return "";
       const s = String(isoStr).replace("T", " ");
       if (s.length >= 16 && s[4] === "-") {
-        return `${s.slice(5, 7)}.${s.slice(8, 10)} ${s.slice(11, 16)}`;
+        const _hp = _toHuParts(s); return _hp ? `${_hp.m}.${_hp.d} ${_hp.hh}:${_hp.mm}` : `${s.slice(5, 7)}.${s.slice(8, 10)} ${s.slice(11, 16)}`;
       }
       return s.slice(0, 11);
     }
@@ -678,7 +714,7 @@
       const mm = String(now.getMonth() + 1).padStart(2, "0");
       const dd = String(now.getDate()).padStart(2, "0");
       const todayStr = `${yyyy}-${mm}-${dd}`;
-      document.getElementById("realized-date").textContent = `Nap: ${todayStr}`;
+      document.getElementById("realized-date").textContent = `Nap: ${(_toHuParts(Date.now()) || {}).ymd || todayStr}`;
 
       let daily = 0;
       let weekly = 0;
@@ -691,7 +727,7 @@
           const pnl = getItemPnlUsd(item);
           const ts = Date.parse(item.time || "");
           if (!Number.isNaN(ts)) {
-            if (String(item.time || "").slice(0, 10) === todayStr) daily += pnl;
+            if (((_toHuParts(item.time) || {}).ymd || String(item.time || "").slice(0, 10)) === ((_toHuParts(Date.now()) || {}).ymd || todayStr)) daily += pnl;
             if (ts >= weekAgo) weekly += pnl;
             if (ts >= monthAgo) monthly += pnl;
           }
@@ -740,7 +776,7 @@
       document.getElementById("status-detail").textContent =
         s.status_detail || `${ns.freeSol.toFixed(4)} SOL (${(ns.freeSol * ns.price).toFixed(2)} USDT)`;
 
-      const upd = (s.updated_at || "").replace("T", " ").slice(11, 19);
+      const upd = (() => { const _hp = _toHuParts(s.updated_at); return _hp ? `${_hp.hh}:${_hp.mm}:${_hp.ss}` : (s.updated_at || "").replace("T", " ").slice(11, 19); })();
       const htfTag = s.htf_trend_ok ? "4H:OK" : "4H:NO";
       document.getElementById("updated-badge").textContent = upd ? `${upd} • ${htfTag}` : htfTag;
 
