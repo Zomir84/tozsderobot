@@ -357,5 +357,27 @@
     "usdt": 43.61,
     "order_id": "11016007683697549",
     "simulated": false
+  },
+  {
+    "time": "2026-12-31T09:19:18.602368+00:00",
+    "side": "SELL",
+    "price": 60.58,
+    "size": 0.19,
+    "usdt": 11.51,
+    "pnl_usdt": 0.11,
+    "reason": "TRAILING_STOP (0.97%)",
+    "order_id": "sim_solbot-1798708759350",
+    "simulated": true
+  },
+  {
+    "time": "2026-12-31T09:20:05.354630+00:00",
+    "side": "SELL",
+    "price": 60.57,
+    "size": 0.19,
+    "usdt": 11.51,
+    "pnl_usdt": -2.2,
+    "reason": "STOP_LOSS (-16.06%)",
+    "order_id": "sim_solbot-1798708806106",
+    "simulated": true
   }
 ]
