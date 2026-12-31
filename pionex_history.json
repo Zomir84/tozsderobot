@@ -357,5 +357,16 @@
     "usdt": 43.61,
     "order_id": "11016007683697549",
     "simulated": false
+  },
+  {
+    "time": "2026-12-31T14:51:55.912614+00:00",
+    "side": "SELL",
+    "price": 61.56,
+    "size": 0.19,
+    "usdt": 11.7,
+    "pnl_usdt": 0.58,
+    "reason": "TRAILING_STOP (5.23%)",
+    "order_id": "11016007684351348",
+    "simulated": false
   }
 ]
