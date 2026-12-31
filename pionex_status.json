@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-31T09:53:47.391418+00:00",
+  "updated_at": "2026-12-31T09:56:14.512966+00:00",
   "symbol": "SOLUSDT",
   "base_coin": "SOL",
   "quote_coin": "USDT",
   "live_trading_enabled": false,
-  "price": 60.6,
-  "pionex_price": 60.6,
-  "yf_price": 60.52,
-  "ma5": 60.732,
-  "ma15": 60.604,
-  "ma10": 60.969,
-  "ma30": 60.2463,
+  "price": 60.66,
+  "pionex_price": 60.66,
+  "yf_price": 60.58,
+  "ma5": 60.756,
+  "ma15": 60.612,
+  "ma10": 60.981,
+  "ma30": 60.2503,
   "adx": 28.81,
-  "rsi": 52.42,
+  "rsi": 53.2,
   "atr": 0.6407,
   "trend_4h_ok": true,
   "trend_1d_ok": false,
@@ -20,11 +20,11 @@
   "trailing_start_pct": 3.0,
   "adx_min": 20.0,
   "rsi_max": 70.0,
-  "free_usdt": 13.3727,
+  "free_usdt": 13.3927,
   "free_crypto": 0.0,
   "next_bet_usdt": 15.0,
   "position_usd": 0.0,
-  "total_usd": 13.37,
+  "total_usd": 13.39,
   "has_position": false,
   "entry_price": null,
   "entry_time": null,
@@ -135,7 +135,7 @@
     60.9,
     60.4,
     60.54,
-    60.61
+    60.66
   ],
   "chart_daily_times": [
     "12.30 11:00",
@@ -403,7 +403,7 @@
     61.06,
     61.02,
     60.78,
-    60.61
+    60.66
   ],
   "chart_weekly_times": [
     "12.24 11:00",
@@ -576,6 +576,39 @@
     "12.31 10:00"
   ],
   "recent_trades": [
+    {
+      "time": "2026-12-31T09:56:14.512966+00:00",
+      "side": "SELL",
+      "price": 60.66,
+      "size": 0.19,
+      "usdt": 11.53,
+      "pnl_usdt": -2.19,
+      "reason": "STOP_LOSS (-15.94%)",
+      "order_id": "sim_solbot-1798710975432",
+      "simulated": true
+    },
+    {
+      "time": "2026-12-31T09:55:26.075258+00:00",
+      "side": "SELL",
+      "price": 60.66,
+      "size": 0.19,
+      "usdt": 11.53,
+      "pnl_usdt": -2.19,
+      "reason": "STOP_LOSS (-15.94%)",
+      "order_id": "sim_solbot-1798710926790",
+      "simulated": true
+    },
+    {
+      "time": "2026-12-31T09:54:40.055238+00:00",
+      "side": "SELL",
+      "price": 60.65,
+      "size": 0.19,
+      "usdt": 11.52,
+      "pnl_usdt": -2.19,
+      "reason": "STOP_LOSS (-15.95%)",
+      "order_id": "sim_solbot-1798710880877",
+      "simulated": true
+    },
     {
       "time": "2026-12-31T09:53:47.391418+00:00",
       "side": "SELL",
@@ -871,39 +904,6 @@
       "pnl_usdt": -2.23,
       "reason": "STOP_LOSS (-16.26%)",
       "order_id": "sim_solbot-1798709572589",
-      "simulated": true
-    },
-    {
-      "time": "2026-12-31T09:32:02.115068+00:00",
-      "side": "SELL",
-      "price": 60.44,
-      "size": 0.19,
-      "usdt": 11.48,
-      "pnl_usdt": -2.23,
-      "reason": "STOP_LOSS (-16.24%)",
-      "order_id": "sim_solbot-1798709522831",
-      "simulated": true
-    },
-    {
-      "time": "2026-12-31T09:31:16.060223+00:00",
-      "side": "SELL",
-      "price": 60.39,
-      "size": 0.19,
-      "usdt": 11.47,
-      "pnl_usdt": -2.24,
-      "reason": "STOP_LOSS (-16.31%)",
-      "order_id": "sim_solbot-1798709476837",
-      "simulated": true
-    },
-    {
-      "time": "2026-12-31T09:30:29.892278+00:00",
-      "side": "SELL",
-      "price": 60.35,
-      "size": 0.19,
-      "usdt": 11.47,
-      "pnl_usdt": -2.24,
-      "reason": "STOP_LOSS (-16.37%)",
-      "order_id": "sim_solbot-1798709430596",
       "simulated": true
     }
   ]
